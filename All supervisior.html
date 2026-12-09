@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>My Order - ULTRA GOD PRO MAX ADMIN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #080d19;
+  --card: rgba(15, 23, 42, 0.85);
+  --card-solid: #0f172a;
+  --glass: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f8fafc;
+  --text-light: #94a3b8;
+  --primary: #0ea5e9;
+  --secondary: #10b981;
+  --accent: #f59e0b;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --purple: #a855f7;
+  --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', 'Myanmar Text', 'Segoe UI', sans-serif; }
+body {
+  background: radial-gradient(circle at 15% 10%, rgba(14,165,233,0.12), transparent 45%),
+              radial-gradient(circle at 85% 80%, rgba(16,185,129,0.1), transparent 45%),
+              var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+/* ===== ORDER ALARM BANNER ===== */
+#orderAlarmBanner {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 560px;
+  background: linear-gradient(135deg, #7f1d1d, #991b1b);
+  border: 2px solid #fbbf24;
+  border-radius: 16px;
+  padding: 14px 16px;
+  z-index: 99998;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  animation: alarmPulse 0.9s infinite alternate;
+}
+@keyframes alarmPulse {
+  from { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+  to { box-shadow: 0 0 24px 4px rgba(239, 68, 68, 0.8); }
+}
+/* ===== PIN LOCK ===== */
+#adminLock {
+  position: fixed; inset: 0; background: rgba(8, 13, 25, 0.96); backdrop-filter: blur(12px);
+  z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.lock-box {
+  background: var(--card-solid); border: 1.5px solid var(--primary); border-radius: 22px;
+  padding: 32px 24px; width: 100%; max-width: 380px; text-align: center; box-shadow: var(--shadow);
+}
+.lock-icon {
+  width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 14px;
+  background: linear-gradient(135deg, var(--accent), #d97706); color: #000;
+  font-size: 30px; display: flex; align-items: center; justify-content: center;
+}
+/* ===== LAYOUT ===== */
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 265px; background: var(--card-solid); border-right: 1px solid var(--border);
+  padding: 18px 14px; display: flex; flex-direction: column; position: fixed;
+  top: 0; bottom: 0; left: 0; z-index: 500; transition: transform 0.3s ease;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.brand-logo {
+  width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff;
+}
+.brand-info h2 { font-size: 16px; font-weight: 900; }
+.brand-info span { font-size: 10px; color: var(--accent); font-weight: bold; letter-spacing: 0.8px; }
+.nav-menu { flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.nav-btn {
+  width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid transparent;
+  background: transparent; color: var(--text-light); font-size: 13px; font-weight: bold;
+  cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; transition: all 0.2s;
+}
+.nav-btn:hover { background: var(--glass); color: #fff; }
+.nav-btn.active { background: rgba(14,165,233,0.16); border-color: rgba(14,165,233,0.45); color: #fff; }
+.nav-badge {
+  margin-left: auto; background: var(--danger); color: #fff; font-size: 11px;
+  padding: 2px 7px; border-radius: 10px; font-weight: 900;
+}
+.main-area { margin-left: 265px; width: calc(100% - 265px); padding: 20px; }
+.topbar {
+  background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; display: flex;
+  justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.mobile-menu-btn {
+  display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--glass); color: #fff; cursor: pointer;
+}
+.live-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 20px;
+  background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4);
+  color: #34d399; font-size: 12px; font-weight: bold;
+}
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulseAnim 1.5s infinite; }
+@keyframes pulseAnim { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+.tab-section { display: none; }
+.tab-section.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+/* ===== KPI GRID ===== */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+.kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.kpi-title { font-size: 12px; color: var(--text-light); font-weight: bold; }
+.kpi-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.kpi-val { font-size: 24px; font-weight: 900; letter-spacing: 0.3px; }
+.kpi-sub { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+/* ===== CARDS & PANELS ===== */
+.panel {
+  background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.panel-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+}
+.panel-title { font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 9px; }
+.panel-title i { color: var(--primary); }
+/* ===== BUTTONS & INPUTS ===== */
+.btn {
+  padding: 10px 16px; border-radius: 11px; border: 1px solid var(--border); background: var(--glass);
+  color: var(--text); font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex;
+  align-items: center; justify-content: center; gap: 7px; transition: all 0.2s; text-decoration: none;
+}
+.btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+.btn-primary { background: linear-gradient(135deg, var(--primary), #2563eb); border: none; color: #fff; box-shadow: 0 6px 18px -4px rgba(14,165,233,0.5); }
+.btn-success { background: linear-gradient(135deg, var(--secondary), #059669); border: none; color: #fff; }
+.btn-danger { background: linear-gradient(135deg, var(--danger), #b91c1c); border: none; color: #fff; }
+.btn-warning { background: linear-gradient(135deg, var(--accent), #d97706); border: none; color: #000; }
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+.input, select, textarea {
+  width: 100%; padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border);
+  background: rgba(15, 23, 42, 0.8); color: var(--text); font-size: 14px; outline: none; transition: border 0.2s;
+}
+.input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; font-weight: bold; color: var(--text-light); margin-bottom: 6px; }
+/* ===== ORDER CARDS ===== */
+.filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.pill { padding: 7px 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--border); color: var(--text-light); font-size: 12px; font-weight: bold; cursor: pointer; }
+.pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.order-box { background: rgba(15, 23, 42, 0.65); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; transition: border-color 0.2s; }
+.order-box:hover { border-color: rgba(14,165,233,0.5); }
+.order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 5px; }
+.b-pending { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+.b-approved { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+.b-rejected { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+.b-credit { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); }
+/* ===== PRODUCT TABLE / CARDS ===== */
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.prod-card { background: rgba(15, 23, 42, 0.7); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.prod-card img { width: 100%; height: 150px; object-fit: cover; background: #0f172a; }
+.prod-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+/* ===== CHAT LAYOUT ===== */
+.chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; height: 540px; }
+.chat-users { background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 14px; overflow-y: auto; padding: 8px; }
+.chat-user-item { padding: 11px 12px; border-radius: 11px; cursor: pointer; border: 1px solid transparent; margin-bottom: 6px; transition: all 0.15s; }
+.chat-user-item:hover, .chat-user-item.active { background: rgba(14,165,233,0.16); border-color: rgba(14,165,233,0.45); }
+.chat-window { background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+.chat-feed { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg-bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.msg-customer { background: var(--card-solid); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg-admin { background: linear-gradient(135deg, var(--primary), #2563eb); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+/* ===== MODAL ===== */
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+.modal.active { display: flex; }
+.modal-box { background: var(--card-solid); border: 1.5px solid var(--primary); border-radius: 20px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: var(--shadow); }
+/* ===== TOAST & LOADING ===== */
+#toastBox { position: fixed; top: 88px; right: 18px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #0f172a; border: 1.5px solid var(--primary); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: bold; box-shadow: var(--shadow); }
+/* ===== SWITCH TOGGLE ===== */
+.switch-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+.switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+/* ===== LOAN ACC MODULE STYLES ===== */
+.framed-header {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border: 1.5px solid #F59E0B;
+  border-radius: 10px; background: rgba(245, 158, 11, 0.08);
+  box-shadow: inset 0 0 0 2px #0B1120, inset 0 0 0 3px rgba(245, 158, 11, 0.35); font-weight: bold;
+}
+.framed-tag-emerald {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid #10B981;
+  border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: #34D399; font-size: 12px; font-weight: bold;
+}
+.framed-tag-gold {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid #F59E0B;
+  border-radius: 8px; background: rgba(245, 158, 11, 0.1); color: #FBBF24; font-size: 12px; font-weight: bold;
+}
+.loan-subtab-bar { display: flex; flex-wrap: wrap; gap: 8px; background: rgba(8, 13, 25, 0.85); padding: 8px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 18px; }
+.loan-subtab { padding: 8px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-light); font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s; }
+.loan-subtab:hover { color: #fff; background: var(--glass); }
+.loan-subtab.active { background: #131C31; border-color: #F59E0B; color: #FBBF24; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.15); }
+.loan-view { display: none; }
+.loan-view.active { display: block; animation: fadeIn 0.2s ease; }
+.loan-card { background: #131C31; border: 1px solid #1E293B; border-radius: 16px; padding: 16px; transition: border-color 0.2s; }
+.loan-card:hover { border-color: #334155; }
+.loan-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.loan-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.ring-progress { transition: stroke-dashoffset 0.5s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.cal-grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-cell { height: 52px; border-radius: 10px; border: 1px solid #1E293B; background: #0B1120; color: #cbd5e1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s, border-color 0.2s; }
+.cal-cell:active { transform: scale(0.95); }
+.cal-cell.paid { background: rgba(16, 185, 129, 0.2); border-color: #10B981; color: #fff; }
+.cal-cell.in-range { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+
+@media (max-width: 860px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-area { margin-left: 0; width: 100%; padding: 14px; }
+  .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .chat-layout { grid-template-columns: 1fr; height: auto; }
+  .chat-users { max-height: 180px; }
+  .chat-window { height: 420px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NEW ORDER ALARM BANNER ============ -->
+<div id="orderAlarmBanner">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+    <div>
+      <div style="font-size:15px; font-weight:900; color:#fde047;"><i class="fas fa-bell fa-shake"></i> Order အသစ်တက်လာပါပြီ!</div>
+      <div id="alarmOrderSummary" style="font-size:13px; color:#fff; margin-top:4px;"></div>
+    </div>
+    <button class="btn btn-warning btn-sm" onclick="window.stopOrderAlarm(true)"><i class="fas fa-volume-mute"></i> အသံရပ်မည်</button>
+  </div>
+</div>
+
+<!-- ============ ADMIN PIN LOCK ============ -->
+<div id="adminLock">
+  <div class="lock-box">
+    <div class="lock-icon"><i class="fas fa-crown"></i></div>
+    <h2 style="font-size:20px; margin-bottom:6px;">ULTRA GOD PRO MAX</h2>
+    <p style="font-size:13px; color:var(--text-light); margin-bottom:18px;">My Order Admin Command Center</p>
+    <input type="password" id="pinInput" class="input" placeholder="Admin PIN ရိုက်ထည့်ပါ (Default: 1234)" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:14px;" onkeypress="if(event.key==='Enter')window.unlockAdmin()">
+    <button class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;" onclick="window.unlockAdmin()"><i class="fas fa-unlock-alt"></i> ဝင်ရောက်မည်</button>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<div class="app-shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><i class="fas fa-bolt"></i></div>
+      <div class="brand-info">
+        <h2 id="sideShopName">My Order</h2>
+        <span>GOD PRO MAX ADMIN</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-btn active" onclick="window.switchTab('dashboard', this)"><i class="fas fa-chart-pie"></i> Dashboard</button>
+      <button class="nav-btn" onclick="window.switchTab('orders', this)"><i class="fas fa-shopping-bag"></i> အော်ဒါများ <span class="nav-badge" id="badgePending" style="display:none;">0</span></button>
+      <button class="nav-btn" onclick="window.switchTab('products', this)"><i class="fas fa-boxes-stacked"></i> ကုန်ပစ္စည်းများ</button>
+      <button class="nav-btn" onclick="window.switchTab('credits', this)"><i class="fas fa-hand-holding-usd"></i> အကြွေးစာရင်း <span class="nav-badge" id="badgeCredits" style="display:none; background:var(--purple);">0</span></button>
+      <button class="nav-btn" onclick="window.switchTab('loanacc', this)"><i class="fas fa-coins" style="color:var(--accent);"></i> ချေးငွေစာရင်း (Loan Acc) <span class="nav-badge" id="badgeLoanAcc" style="display:none; background:var(--accent); color:#000;">0</span></button>
+      <button class="nav-btn" onclick="window.switchTab('chats', this)"><i class="fas fa-comments"></i> Live Chat <span class="nav-badge" id="badgeChats" style="display:none; background:var(--primary);">0</span></button>
+      <button class="nav-btn" onclick="window.switchTab('qa', this)"><i class="fas fa-question-circle"></i> Q&A / Reviews <span class="nav-badge" id="badgeQA" style="display:none; background:var(--accent); color:#000;">0</span></button>
+      <button class="nav-btn" onclick="window.switchTab('contacts', this)"><i class="fas fa-envelope-open-text"></i> ဆက်သွယ်စာများ</button>
+      <button class="nav-btn" onclick="window.switchTab('settings', this)"><i class="fas fa-sliders"></i> ဆိုင် Settings & Broadcast</button>
+    </nav>
+
+    <div style="padding-top:12px; border-top:1px solid var(--border); display:flex; gap:8px;">
+      <button class="btn" style="flex:1;" onclick="window.lockAdmin()"><i class="fas fa-lock"></i> Lock</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="window.exportOrdersCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="main-area">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+        <div>
+          <strong style="font-size:16px;" id="pageHeading">Dashboard Overview</strong>
+          <div style="font-size:11px; color:var(--text-light);" id="liveClock">--:--:--</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-sm" id="notifPermBtn" onclick="window.enableAlertSystem(true)" style="border-color:var(--accent); color:#fbbf24;"><i class="fas fa-bell"></i> Alert/Noti ဖွင့်မည်</button>
+        <button class="btn btn-sm" onclick="window.testOrderAlarm()"><i class="fas fa-volume-high"></i> Alarm စမ်းမည်</button>
+        <div class="live-pill" id="adminAutoUpdatePill" style="background:rgba(14,165,233,0.15); border-color:rgba(14,165,233,0.4); color:#38bdf8;"><i class="fas fa-sync-alt fa-spin"></i> Auto Update Active</div>
+        <div class="live-pill"><span class="pulse-dot"></span> Firebase Real-time Sync</div>
+        <button class="btn btn-warning btn-sm" onclick="window.switchTab('settings')"><i class="fas fa-bullhorn"></i> Broadcast</button>
+        <button class="btn btn-primary btn-sm" onclick="window.openProductModal()"><i class="fas fa-plus"></i> ပစ္စည်းသစ်</button>
+      </div>
+    </div>
+
+    <!-- ============ 1. DASHBOARD TAB ============ -->
+    <section id="tab-dashboard" class="tab-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-title">စုစုပေါင်း ရောင်းရငွေ (Approved)</span>
+            <div class="kpi-icon" style="background:rgba(16,185,129,0.18); color:var(--secondary);"><i class="fas fa-coins"></i></div>
+          </div>
+          <div class="kpi-val" id="kpiRevenue" style="color:var(--secondary);">0 Ks</div>
+          <div class="kpi-sub" id="kpiTodayRev">ယနေ့: 0 Ks</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-title">အော်ဒါ အသစ် (Pending)</span>
+            <div class="kpi-icon" style="background:rgba(245,158,11,0.18); color:var(--accent);"><i class="fas fa-clock"></i></div>
+          </div>
+          <div class="kpi-val" id="kpiPending" style="color:var(--accent);">0</div>
+          <div class="kpi-sub" id="kpiTotalOrders">စုစုပေါင်း အော်ဒါ: 0</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-title">အကြွေးကျန် စုစုပေါင်း</span>
+            <div class="kpi-icon" style="background:rgba(168,85,247,0.18); color:var(--purple);"><i class="fas fa-hand-holding-usd"></i></div>
+          </div>
+          <div class="kpi-val" id="kpiCredit" style="color:#d8b4fe;">0 Ks</div>
+          <div class="kpi-sub" id="kpiCreditCount">အကြွေးစာရင်း: 0 ခု</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-title">Stock နည်းနေသော ပစ္စည်း</span>
+            <div class="kpi-icon" style="background:rgba(239,68,68,0.18); color:var(--danger);"><i class="fas fa-triangle-exclamation"></i></div>
+          </div>
+          <div class="kpi-val" id="kpiLowStock" style="color:var(--danger);">0</div>
+          <div class="kpi-sub" id="kpiTotalProducts">စုစုပေါင်း ပစ္စည်း: 0</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title"><i class="fas fa-chart-bar"></i> Category အလိုက် ရောင်းအား</div>
+          </div>
+          <canvas id="salesChart" height="210"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title"><i class="fas fa-bolt"></i> နောက်ဆုံးဝင်လာသော အော်ဒါများ</div>
+            <button class="btn btn-sm" onclick="window.switchTab('orders')">အားလုံးကြည့်</button>
+          </div>
+          <div id="recentOrdersFeed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. ORDERS TAB ============ -->
+    <section id="tab-orders" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-shopping-bag"></i> အော်ဒါ စီမံခန့်ခွဲမှု</div>
+          <input type="text" id="orderSearch" class="input" placeholder="အမည် / ဖုန်း / Order ID ရှာရန်..." style="max-width:260px;" oninput="window.renderOrders()">
+        </div>
+
+        <div class="filter-pills" id="orderFilters">
+          <button class="pill active" onclick="window.setOrderFilter('all', this)">အားလုံး</button>
+          <button class="pill" onclick="window.setOrderFilter('pending', this)">စောင့်ဆိုင်း (Pending)</button>
+          <button class="pill" onclick="window.setOrderFilter('approved', this)">အတည်ပြုပြီး (Approved)</button>
+          <button class="pill" onclick="window.setOrderFilter('shipping', this)">ပို့နေသည် (Shipping)</button>
+          <button class="pill" onclick="window.setOrderFilter('delivered', this)">ရောက်ပြီး (Delivered)</button>
+          <button class="pill" onclick="window.setOrderFilter('rejected', this)">ပယ်ဖျက် (Rejected)</button>
+        </div>
+
+        <div id="ordersContainer"></div>
+      </div>
+    </section>
+
+    <!-- ============ 3. PRODUCTS TAB ============ -->
+    <section id="tab-products" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-boxes-stacked"></i> ကုန်ပစ္စည်း စာရင်း (<span id="prodCountLabel">0</span>)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="prodSearch" class="input" placeholder="ပစ္စည်းရှာရန်..." style="width:200px;" oninput="window.renderAdminProducts()">
+            <button class="btn btn-primary" onclick="window.openProductModal()"><i class="fas fa-plus"></i> ပစ္စည်းအသစ်ထည့်</button>
+          </div>
+        </div>
+        <div class="prod-grid" id="adminProdGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 4. CREDITS TAB ============ -->
+    <section id="tab-credits" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-hand-holding-usd"></i> အကြွေးဝယ်ယူထားသူများ စာရင်း (Credit Ledger)</div>
+          <span class="badge b-credit" id="creditTotalBadge" style="font-size:13px; padding:6px 12px;">စုစုပေါင်း: 0 Ks</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-light); margin-bottom:14px;">Customer Page မှ Credit ဖြင့် မှာယူထားသော စာရင်းများဖြစ်သည်။ Admin မှ "အကြွေးရှင်းပြီး" နှိပ်မှသာ Customer ဘက်တွင် အကြွေးစာရင်း ပျက်သွားပါမည်။</p>
+        <div id="creditsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ============ 4B. LOAN ACC TAB (ချေးငွေစာရင်းမှတ်စနစ်) ============ -->
+    <section id="tab-loanacc" class="tab-section">
+      <div class="panel" style="border-color: rgba(245, 158, 11, 0.4);">
+        <div class="panel-header">
+          <div class="framed-header" style="color:#fff;">
+            <i class="fas fa-crown" style="color:#fbbf24;"></i>
+            <span>ချေးငွေစာရင်းမှတ်စနစ် (Loan Acc)</span>
+          </div>
+          <span id="loan-today-badge" class="badge" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#34d399; font-family:monospace;"></span>
+        </div>
+
+        <div class="loan-subtab-bar">
+          <button onclick="window.switchLoanSubTab('dashboard')" id="ltab-dashboard" class="loan-subtab active">
+            <i class="fas fa-chart-pie"></i> <span>ခြုံငုံကြည့်ရန်</span>
+          </button>
+          <button onclick="window.switchLoanSubTab('daily')" id="ltab-daily" class="loan-subtab">
+            <i class="fas fa-calendar-day" style="color:#34d399;"></i> <span>နေ့ပြန်တိုး</span>
+          </button>
+          <button onclick="window.switchLoanSubTab('monthly')" id="ltab-monthly" class="loan-subtab">
+            <i class="fas fa-coins" style="color:#fbbf24;"></i> <span>လတိုး</span>
+          </button>
+          <button onclick="window.switchLoanSubTab('calendar')" id="ltab-calendar" class="loan-subtab">
+            <i class="fas fa-calendar-check" style="color:#34d399;"></i> <span>ပြက္ခဒိန်</span>
+          </button>
+          <button onclick="window.switchLoanSubTab('backup')" id="ltab-backup" class="loan-subtab">
+            <i class="fas fa-file-excel" style="color:#38bdf8;"></i> <span>Backup / Excel</span>
+          </button>
+        </div>
+
+        <div id="lview-dashboard" class="loan-view active">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;">
+            <h3 class="framed-header" style="font-size:14px; color:#fff;">ခြုံငုံစာရင်းချုပ်</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button onclick="window.openDailyLoanModal()" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> နေ့ပြန်တိုးသစ်</button>
+              <button onclick="window.openMonthlyLoanModal()" class="btn btn-warning btn-sm"><i class="fas fa-plus"></i> လတိုးသစ်</button>
+            </div>
+          </div>
+
+          <div id="ldash-kpis" class="kpi-grid"></div>
+
+          <div class="loan-grid-2" style="margin-bottom:16px;">
+            <div class="loan-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <span class="framed-tag-emerald">နေ့ပြန်တိုး စာရင်း</span>
+                <button onclick="window.switchLoanSubTab('daily')" class="btn btn-sm" style="padding:4px 10px; font-size:11px;">အားလုံး <i class="fas fa-chevron-right"></i></button>
+              </div>
+              <div id="ldash-daily-summary" style="display:flex; align-items:center; gap:16px;"></div>
+            </div>
+
+            <div class="loan-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <span class="framed-tag-gold">လတိုး စာရင်း</span>
+                <button onclick="window.switchLoanSubTab('monthly')" class="btn btn-sm" style="padding:4px 10px; font-size:11px;">အားလုံး <i class="fas fa-chevron-right"></i></button>
+              </div>
+              <div id="ldash-monthly-summary" style="display:flex; align-items:center; gap:16px;"></div>
+            </div>
+          </div>
+
+          <div class="loan-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <span class="framed-tag-emerald"><i class="fas fa-check-circle"></i> ယနေ့ နေ့ပြန်တိုး ကောက်ခံရန်</span>
+              <button onclick="window.switchLoanSubTab('calendar')" style="background:none; border:none; color:#fbbf24; font-size:12px; font-weight:bold; cursor:pointer;">ပြက္ခဒိန်ဖွင့်မည် →</button>
+            </div>
+            <div id="ldash-today-list" class="loan-grid-3"></div>
+          </div>
+        </div>
+
+        <div id="lview-daily" class="loan-view">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;">
+            <h3 class="framed-header" style="font-size:14px; color:#6ee7b7;">နေ့ပြန်တိုး စာရင်း</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="ldaily-search" oninput="window.renderLoanDaily()" placeholder="အမည်ရှာရန်..." class="input" style="width:200px; padding:8px 12px; font-size:13px;">
+              <button onclick="window.openDailyLoanModal()" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> အသစ်ထည့်မည်</button>
+            </div>
+          </div>
+          <div id="ldaily-grid" class="loan-grid-3"></div>
+        </div>
+
+        <div id="lview-monthly" class="loan-view">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;">
+            <h3 class="framed-header" style="font-size:14px; color:#fcd34d;">လတိုး စာရင်း</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="lmonthly-search" oninput="window.renderLoanMonthly()" placeholder="အမည်ရှာရန်..." class="input" style="width:200px; padding:8px 12px; font-size:13px;">
+              <button onclick="window.openMonthlyLoanModal()" class="btn btn-warning btn-sm"><i class="fas fa-plus"></i> အသစ်ထည့်မည်</button>
+            </div>
+          </div>
+          <div id="lmonthly-grid" class="loan-grid-3"></div>
+        </div>
+
+        <div id="lview-calendar" class="loan-view">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;">
+            <h3 class="framed-header" style="font-size:14px; color:#6ee7b7;">နေ့ပြန်တိုး ပြက္ခဒိန်</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="lcal-borrower-select" onchange="window.onSelectLoanCalendarBorrower()" class="input" style="width:auto; min-width:220px; padding:8px 12px; font-size:13px; border-color:rgba(16,185,129,0.5);">
+                <option value="">-- ချေးယူသူ ရွေးချယ်ပါ --</option>
+              </select>
+              <button onclick="window.autoCheckTodayInLoanCalendar()" class="btn btn-success btn-sm"><i class="fas fa-check"></i> ယနေ့အမှန်ခြစ်</button>
+            </div>
+          </div>
+          <div id="lmain-calendar-container" class="loan-card"></div>
+        </div>
+
+        <div id="lview-backup" class="loan-view">
+          <h3 class="framed-header" style="font-size:14px; color:#7dd3fc; margin-bottom:16px;">Excel နှင့် Two-Way Backup</h3>
+          <div class="loan-grid-2">
+            <div class="loan-card" style="display:flex; flex-direction:column; gap:10px;">
+              <div><span class="framed-tag-emerald"><i class="fas fa-file-excel"></i> Excel ထုတ်မည် (.csv)</span></div>
+              <button onclick="window.exportLoanExcelCSV('daily')" class="btn" style="justify-content:space-between; border-color:rgba(16,185,129,0.4); color:#6ee7b7;">
+                <span>နေ့ပြန်တိုး Excel ထုတ်မည်</span><i class="fas fa-download"></i>
+              </button>
+              <button onclick="window.exportLoanExcelCSV('monthly')" class="btn" style="justify-content:space-between; border-color:rgba(245,158,11,0.4); color:#fcd34d;">
+                <span>လတိုး Excel ထုတ်မည်</span><i class="fas fa-download"></i>
+              </button>
+              <button onclick="window.exportLoanExcelCSV('all')" class="btn btn-primary" style="justify-content:space-between;">
+                <span>စာရင်းအားလုံး Excel ထုတ်မည်</span><i class="fas fa-file-export"></i>
+              </button>
+            </div>
+
+            <div class="loan-card" style="display:flex; flex-direction:column; gap:12px;">
+              <div><span class="framed-tag-gold"><i class="fas fa-arrows-rotate"></i> Two-Way Backup</span></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button onclick="window.downloadLoanJSONBackup()" class="btn btn-warning btn-sm"><i class="fas fa-download"></i> ဖိုင်သိမ်းမည် (.json)</button>
+                <button onclick="window.copyLoanBackupCode()" class="btn btn-sm" style="border-color:rgba(245,158,11,0.4); color:#fcd34d;"><i class="fas fa-copy"></i> Code ကူးမည်</button>
+              </div>
+              <div style="border-top:1px solid #1E293B; padding-top:10px; display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; gap:16px; font-size:12px; color:#cbd5e1;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="loanRestoreMode" value="overwrite" checked> <span>အစားထိုးသွင်းမည်</span>
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="loanRestoreMode" value="merge"> <span>ပေါင်းထည့်မည်</span>
+                  </label>
+                </div>
+                <label class="btn btn-sm" style="border:1.5px dashed rgba(16,185,129,0.5); color:#6ee7b7; cursor:pointer;">
+                  <i class="fas fa-folder-open"></i> Backup ဖိုင် (.json) ပြန်ထည့်မည်
+                  <input type="file" accept=".json" onchange="window.restoreLoanFromJSONFile(event)" style="display:none;">
+                </label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="lrestore-code-input" placeholder="Backup Code ထည့်ပါ..." class="input" style="padding:8px 12px; font-size:12px; font-family:monospace;">
+                  <button onclick="window.restoreLoanFromCode()" class="btn btn-success btn-sm" style="white-space:nowrap;">ပြန်သွင်းမည်</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. LIVE CHAT TAB ============ -->
+    <section id="tab-chats" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-comments"></i> Customer Live Chat Center</div>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-users" id="chatUserList"></div>
+          <div class="chat-window">
+            <div style="padding:12px 14px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2); display:flex; justify-content:space-between; align-items:center;">
+              <strong id="activeChatHeader">Customer တစ်ဦး ရွေးချယ်ပါ</strong>
+              <span id="activeChatPhone" style="font-size:12px; color:var(--primary);"></span>
+            </div>
+            <div class="chat-feed" id="adminChatFeed">
+              <p style="margin:auto; color:var(--text-light); font-size:13px;">ဘယ်ဘက်မှ Customer ကို နှိပ်ပြီး စကားပြောပါ</p>
+            </div>
+            <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:8px;">
+              <input type="text" id="adminChatInput" class="input" placeholder="Customer ထံ စာပြန်ရန်..." onkeypress="if(event.key==='Enter')window.sendAdminChat()">
+              <button class="btn btn-primary" onclick="window.sendAdminChat()"><i class="fas fa-paper-plane"></i> ပို့</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. Q&A & REVIEWS TAB ============ -->
+    <section id="tab-qa" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-question-circle"></i> Customer မေးခွန်းများ (Q&A)</div>
+        </div>
+        <div id="adminQAList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-star"></i> Customer မှတ်ချက်များ (Reviews)</div>
+        </div>
+        <div id="adminReviewsList"></div>
+      </div>
+    </section>
+
+    <!-- ============ 7. CONTACTS TAB ============ -->
+    <section id="tab-contacts" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-envelope-open-text"></i> Contact Form မှ ပို့ထားသော စာများ</div>
+        </div>
+        <div id="adminContactsList"></div>
+      </div>
+    </section>
+
+    <!-- ============ 8. SETTINGS & BROADCAST TAB ============ -->
+    <section id="tab-settings" class="tab-section">
+      <div class="panel" style="border-color:var(--accent);">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-bell" style="color:var(--accent);"></i> Order Alert & ဖုန်းပိတ်ထားချိန် Push စနစ်</div>
+          <button class="btn btn-warning btn-sm" onclick="window.enableAlertSystem(true)"><i class="fas fa-check-circle"></i> Notification & Token မှတ်မည်</button>
+        </div>
+        <p style="font-size:12px; color:var(--text-light); margin-bottom:8px;">
+          1) ဖုန်း Screen ပွင့်နေချိန် Order အသစ်တက်တိုင်း Alarm အသံ၊ Toast နှင့် Notification ပေါ်ပါမည်။<br>
+          2) ဖုန်း Screen လုံးဝပိတ်ထားချိန်မှာပါ Notification တက်စေရန် <code>firebase-messaging-sw.js</code> နှင့် Cloud Function (<code>notifyAdminOnNewOrder</code>) ကို deploy လုပ်ပြီး Android APK တွင် Battery Optimization ကို Unrestricted ထားပါ။
+        </p>
+        <div id="fcmTokenStatus" style="font-size:11px; color:#38bdf8; word-break:break-all;"></div>
+      </div>
+
+      <div class="panel" style="border-color:var(--primary);">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-sync-alt" style="color:var(--primary);"></i> App Auto Update စနစ်</div>
+          <button class="btn btn-primary btn-sm" onclick="window.forceAppUpdate()"><i class="fas fa-rotate"></i> ယခု Update စစ်မည် (Force Reload)</button>
+        </div>
+        <p style="font-size:12px; color:var(--text-light);">Update အသစ်တင်လိုက်သည်နှင့် ၃၀ စက္ကန့်အတွင်း အလိုအလျောက် စစ်ဆေးပြီး Refresh လုပ်ပေးပါမည်။</p>
+      </div>
+
+      <div class="panel" style="border-color:var(--accent);">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-bullhorn" style="color:var(--accent);"></i> Customer အားလုံးထံ တိုက်ရိုက် Broadcast ပို့ရန်</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="broadcastInput" class="input" placeholder="ဥပမာ - ယနေ့ အော်ဒါတင်သူတိုင်း Free Delivery ပေးပါမည်!" style="flex:1;">
+          <button class="btn btn-warning" onclick="window.sendBroadcast()"><i class="fas fa-paper-plane"></i> Broadcast လွှင့်မည်</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-store"></i> ဆိုင်အချက်အလက် & System Settings</div>
+          <button class="btn btn-success" onclick="window.saveSettings()"><i class="fas fa-save"></i> Settings သိမ်းမည်</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group"><label>ဆိုင်အမည် (Shop Name)</label><input type="text" id="setShopName" class="input"></div>
+          <div class="form-group"><label>ဆောင်ပုဒ် (Tagline)</label><input type="text" id="setTagline" class="input"></div>
+          <div class="form-group"><label>ပိုင်ရှင်အမည် (Owner)</label><input type="text" id="setOwner" class="input"></div>
+          <div class="form-group"><label>ဆိုင်ဖုန်းနံပါတ်</label><input type="text" id="setShopPhone" class="input"></div>
+          <div class="form-group"><label>Delivery သမား ဖုန်း</label><input type="text" id="setDeliveryPhone" class="input"></div>
+          <div class="form-group"><label>ငွေလွှဲလက်ခံမည့် ဖုန်း (KPay/Wave)</label><input type="text" id="setPayPhone" class="input"></div>
+          <div class="form-group"><label>အနည်းဆုံး အော်ဒါပမာဏ (Ks)</label><input type="number" id="setMinOrder" class="input"></div>
+          <div class="form-group"><label>ဆိုင်ဖွင့်ချိန် (နာရီ 0-23)</label><input type="number" id="setOpenHour" class="input" min="0" max="23"></div>
+          <div class="form-group"><label>ဆိုင်ပိတ်ချိန် (နာရီ 1-24)</label><input type="number" id="setCloseHour" class="input" min="1" max="24"></div>
+          <div class="form-group"><label>Admin PIN အသစ်ပြောင်းရန်</label><input type="text" id="setAdminPin" class="input" placeholder="1234"></div>
+        </div>
+
+        <div class="form-group"><label>ဆိုင်လိပ်စာ</label><textarea id="setAddress" rows="2"></textarea></div>
+        <div class="form-group"><label>ပြန်အမ်းမူဝါဒ (Return Policy)</label><textarea id="setReturn" rows="2"></textarea></div>
+
+        <h4 style="margin:16px 0 10px; color:var(--primary);">ငွေပေးချေမှု စနစ်များ ဖွင့်/ပိတ်</h4>
+        <div class="form-grid">
+          <div class="switch-row"><span>အိမ်ရောက်ငွေရှင်း (COD)</span><input type="checkbox" id="setCOD"></div>
+          <div class="switch-row"><span>WavePay</span><input type="checkbox" id="setWave"></div>
+          <div class="switch-row"><span>KPay</span><input type="checkbox" id="setKPay"></div>
+          <div class="switch-row"><span>အကြွေးစနစ် (Credit)</span><input type="checkbox" id="setCredit"></div>
+        </div>
+
+        <h4 style="margin:16px 0 10px; color:var(--primary);">Promotion Banner & Popup ကြေညာချက်</h4>
+        <div class="form-grid">
+          <div class="switch-row"><span>Promo Banner ပြမည်</span><input type="checkbox" id="setPromoActive"></div>
+          <div class="form-group"><label>Promo ခေါင်းစဉ်</label><input type="text" id="setPromoTitle" class="input"></div>
+          <div class="form-group"><label>Promo စာသားအသေးစိတ်</label><input type="text" id="setPromoSub" class="input"></div>
+          <div class="form-group"><label>Promo Link</label><input type="text" id="setPromoLink" class="input"></div>
+        </div>
+        <div class="form-grid">
+          <div class="switch-row"><span>Popup ကြေညာချက် ဖွင့်မည်</span><input type="checkbox" id="setAnnActive"></div>
+          <div class="form-group"><label>Popup ကြေညာချက် စာသား</label><input type="text" id="setAnnText" class="input"></div>
+        </div>
+
+        <h4 style="margin:16px 0 10px; color:var(--primary);">Social & Quick Links</h4>
+        <div class="form-grid">
+          <div class="form-group"><label>Facebook Link</label><input type="text" id="setFB" class="input"></div>
+          <div class="form-group"><label>Telegram Link</label><input type="text" id="setTG" class="input"></div>
+          <div class="form-group"><label>Viber Link</label><input type="text" id="setVB" class="input"></div>
+          <div class="form-group"><label>TikTok Link</label><input type="text" id="setTT" class="input"></div>
+          <div class="form-group"><label>YouTube Link</label><input type="text" id="setYT" class="input"></div>
+          <div class="form-group"><label>Google Maps Link</label><input type="text" id="setMap" class="input"></div>
+          <div class="form-group"><label>Website Link</label><input type="text" id="setWeb" class="input"></div>
+        </div>
+
+        <button class="btn btn-success" style="width:100%; padding:14px; font-size:15px; margin-top:10px;" onclick="window.saveSettings()"><i class="fas fa-save"></i> ပြင်ဆင်ချက်အားလုံး သိမ်းဆည်းမည်</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ ADD/EDIT PRODUCT MODAL ============ -->
+<div class="modal" id="productModal" onclick="if(event.target===this)window.closeModal('productModal')">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 id="prodModalTitle"><i class="fas fa-box"></i> ကုန်ပစ္စည်း ထည့်သွင်း/ပြင်ဆင်ရန်</h3>
+      <button class="btn btn-sm" onclick="window.closeModal('productModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <form onsubmit="window.saveProduct(event)">
+      <input type="hidden" id="editProdId">
+      <input type="hidden" id="editOldPrice">
+      <div class="form-group"><label>ပစ္စည်းအမည် *</label><input type="text" id="pName" class="input" required></div>
+      <div class="form-grid">
+        <div class="form-group"><label>စျေးနှုန်း (Ks) *</label><input type="number" id="pPrice" class="input" required></div>
+        <div class="form-group"><label>လက်ကျန်အရေအတွက် (Stock) *</label><input type="number" id="pStock" class="input" required value="10"></div>
+      </div>
+      <div class="form-group"><label>အမျိုးအစား (Category) *</label><input type="text" id="pCat" class="input" placeholder="ဥပမာ - အစားအသောက်၊ အဝတ်အထည်" required></div>
+      <div class="form-group">
+        <label>ပစ္စည်းပုံ (URL သို့မဟုတ် ဖုန်းထဲမှ ရွေးတင်ရန်)</label>
+        <input type="text" id="pImg" class="input" placeholder="https://..." style="margin-bottom:8px;">
+        <input type="file" id="pImgFile" accept="image/*" onchange="window.uploadProductImg(event)" style="font-size:12px;">
+        <div id="pImgPreview" style="margin-top:8px;"></div>
+      </div>
+      <div class="form-group">
+        <label>Variants (Optional - ဥပမာ: Size: S, M, L | Color: အနီ, အနက်)</label>
+        <input type="text" id="pVariants" class="input" placeholder="Size: S, M, L | Color: Black, White">
+      </div>
+      <div class="form-group"><label>အသေးစိတ် ဖော်ပြချက်</label><textarea id="pDesc" rows="3"></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;" id="saveProdBtn"><i class="fas fa-check"></i> သိမ်းဆည်းမည်</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ GPS MAP & SLIP VIEW MODAL ============ -->
+<div class="modal" id="mapModal" onclick="if(event.target===this)window.closeModal('mapModal')">
+  <div class="modal-box" style="max-width:650px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3><i class="fas fa-map-location-dot" style="color:var(--primary);"></i> Customer Delivery Location</h3>
+      <button class="btn btn-sm" onclick="window.closeModal('mapModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <p id="mapAddrText" style="font-size:13px; color:var(--text-light); margin-bottom:10px;"></p>
+    <div id="adminOrderMap" style="width:100%; height:340px; border-radius:14px; border:1.5px solid var(--border);"></div>
+    <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+      <a id="googleMapExtLink" href="#" target="_blank" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Google Maps ဖြင့် ဖွင့်မည်</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: NEW DAILY LOAN ============ -->
+<div class="modal" id="modal-ldaily" onclick="if(event.target===this)window.closeModal('modal-ldaily')">
+  <div class="modal-box" style="max-width:460px; border-color:#10B981;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+      <span class="framed-tag-emerald">နေ့ပြန်တိုး အသစ်</span>
+      <button class="btn btn-sm" onclick="window.closeModal('modal-ldaily')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="form-ldaily" onsubmit="window.saveDailyLoan(event)">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>အမည် *</label><input type="text" id="ld-name" class="input" required></div>
+        <div class="form-group"><label>ဖုန်း</label><input type="text" id="ld-phone" class="input"></div>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>အရင်း (ကျပ်) *</label><input type="number" id="ld-principal" class="input" required min="1" oninput="window.calcDailyFromRate()"></div>
+        <div class="form-group"><label>အတိုးနှုန်း (%)</label><input type="number" id="ld-rate" class="input" step="0.1" value="20" oninput="window.calcDailyFromRate()"></div>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>နေ့ရက်ပေါင်း *</label><input type="number" id="ld-days" class="input" required min="1" value="30" oninput="window.calcDailyFromRate()"></div>
+        <div class="form-group"><label style="color:#34d399;">နေ့စဉ်သွင်းငွေ (ကျပ်) *</label><input type="number" id="ld-daily-amt" class="input" required min="1" oninput="window.calcDailyFromManualAmt()" style="border-color:rgba(16,185,129,0.5); color:#6ee7b7; font-weight:bold;"></div>
+      </div>
+      <div class="form-group"><label>စတင်ရက်စွဲ *</label><input type="date" id="ld-start-date" class="input" required></div>
+
+      <div style="padding:12px; border-radius:12px; background:#0B1120; border:1px solid #1E293B; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center; margin-bottom:14px;">
+        <div>
+          <div style="font-size:11px; color:var(--text-light);">အရင်း</div>
+          <div id="lprev-d-prin" style="font-weight:bold; font-size:13px; margin-top:2px;">0</div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--text-light);">စုစုပေါင်းအတိုး</div>
+          <div id="lprev-d-int" style="font-weight:bold; font-size:13px; color:#fbbf24; margin-top:2px;">0</div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--text-light);">စုစုပေါင်းပြန်ရငွေ</div>
+          <div id="lprev-d-total" style="font-weight:bold; font-size:13px; color:#34d399; margin-top:2px;">0</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="window.closeModal('modal-ldaily')" class="btn">ပိတ်မည်</button>
+        <button type="submit" class="btn btn-success">သိမ်းမည်</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: NEW MONTHLY LOAN ============ -->
+<div class="modal" id="modal-lmonthly" onclick="if(event.target===this)window.closeModal('modal-lmonthly')">
+  <div class="modal-box" style="max-width:460px; border-color:#F59E0B;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+      <span class="framed-tag-gold">လတိုး အသစ်</span>
+      <button class="btn btn-sm" onclick="window.closeModal('modal-lmonthly')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="form-lmonthly" onsubmit="window.saveMonthlyLoan(event)">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>အမည် *</label><input type="text" id="lm-name" class="input" required></div>
+        <div class="form-group"><label>ဖုန်း</label><input type="text" id="lm-phone" class="input"></div>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>အရင်း (ကျပ်) *</label><input type="number" id="lm-principal" class="input" required min="1" oninput="window.calcMonthlyPreview()"></div>
+        <div class="form-group"><label>လစဉ်အတိုးနှုန်း (%) *</label><input type="number" id="lm-rate" class="input" required step="0.1" value="10" oninput="window.calcMonthlyPreview()"></div>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>စတင်ရက်စွဲ *</label><input type="date" id="lm-start-date" class="input" required></div>
+        <div class="form-group"><label style="color:#fbbf24;">တစ်လအတိုး (ကျပ်)</label><input type="number" id="lm-monthly-int" class="input" required min="0" style="border-color:rgba(245,158,11,0.5); color:#fcd34d; font-weight:bold;"></div>
+      </div>
+      <div class="form-group"><label>မှတ်ချက်</label><input type="text" id="lm-note" class="input"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="window.closeModal('modal-lmonthly')" class="btn">ပိတ်မည်</button>
+        <button type="submit" class="btn btn-warning">သိမ်းမည်</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: MONTHLY PAYMENT ============ -->
+<div class="modal" id="modal-lmonthly-pay" onclick="if(event.target===this)window.closeModal('modal-lmonthly-pay')">
+  <div class="modal-box" style="max-width:460px; border-color:#F59E0B;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+      <div>
+        <h3 id="lmp-name" style="font-size:16px;"></h3>
+        <p id="lmp-sub" style="font-size:12px; color:#fbbf24; margin-top:2px;"></p>
+      </div>
+      <button class="btn btn-sm" onclick="window.closeModal('modal-lmonthly-pay')"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#0B1120; padding:5px; border-radius:12px; border:1px solid #1E293B; margin-bottom:14px;">
+      <button type="button" id="lbtn-mode-int" onclick="window.switchMonthlyPayMode('interest')" class="btn btn-warning btn-sm">အတိုးဆပ်</button>
+      <button type="button" id="lbtn-mode-prin" onclick="window.switchMonthlyPayMode('principal')" class="btn btn-sm" style="border:none;">အရင်းဆပ်</button>
+    </div>
+
+    <form onsubmit="window.submitMonthlyPay(event)">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group"><label>ရက်စွဲ</label><input type="date" id="lmp-date" class="input" required></div>
+        <div class="form-group"><label id="lmp-amt-label" style="color:#fbbf24;">အတိုး (ကျပ်)</label><input type="number" id="lmp-amount" class="input" required min="1" style="font-weight:bold;"></div>
+      </div>
+      <div class="form-group"><label>မှတ်ချက်</label><input type="text" id="lmp-note" class="input"></div>
+      <button type="submit" class="btn btn-success" style="width:100%;">မှတ်တမ်းသိမ်းမည်</button>
+    </form>
+
+    <div style="border-top:1px solid #1E293B; padding-top:12px; margin-top:14px;">
+      <div style="font-size:12px; font-weight:bold; color:var(--text-light); margin-bottom:8px;">ငွေသွင်းမှတ်တမ်း</div>
+      <div id="lmp-history" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CONFIRM LOAN DELETE ============ -->
+<div class="modal" id="modal-lconfirm" onclick="if(event.target===this)window.closeModal('modal-lconfirm')">
+  <div class="modal-box" style="max-width:340px; border-color:var(--danger);">
+    <div style="font-weight:bold; font-size:15px; color:#f87171; margin-bottom:8px;">စာရင်းဖျက်ရန် အတည်ပြုပါ</div>
+    <p id="lconfirm-text" style="font-size:13px; color:#cbd5e1; margin-bottom:16px;"></p>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="window.closeModal('modal-lconfirm')" class="btn btn-sm">မဖျက်ပါ</button>
+      <button id="lconfirm-ok" class="btn btn-danger btn-sm">ဖျက်မည်</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, setDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA_SZAbdqlxhzFqOcL8hGwjG9tV-mGB7Do",
+  authDomain: "my-order26.firebaseapp.com",
+  projectId: "my-order26",
+  storageBucket: "my-order26.firebasestorage.app",
+  messagingSenderId: "304096237962",
+  appId: "1:304096237962:web:dd4165c956342a21f1d073"
+};
+const IMGBB_API_KEY = "a2b9e9524c46010c74f5aba813ca9f35";
+// Optional: Firebase Console -> Project settings -> Cloud Messaging -> Web Push certificates (VAPID key)
+const VAPID_PUBLIC_KEY = "";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+let messaging = null;
+try {
+  if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+    messaging = getMessaging(app);
+  }
+} catch (e) {}
+
+// ============ STATE ============
+let allOrders = [];
+let allProducts = [];
+let allChats = [];
+let allQA = [];
+let allReviews = [];
+let allContacts = [];
+let currentOrderFilter = 'all';
+let activeChatPhone = '';
+let salesChartInstance = null;
+let adminMapInstance = null;
+let shopConfig = {};
+let ordersSnapshotInitialized = false;
+const seenOrderIds = new Set();
+
+// ============ LOUD ORDER ALARM & NOTIFICATION ============
+let alarmAudioCtx = null;
+let alarmLoopTimer = null;
+
+function unlockAudioContext() {
+  try {
+    if (!alarmAudioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) alarmAudioCtx = new AudioCtx();
+    }
+    if (alarmAudioCtx && alarmAudioCtx.state === 'suspended') {
+      alarmAudioCtx.resume();
+    }
+  } catch (e) {}
+}
+
+function playSingleSirenBurst() {
+  try {
+    unlockAudioContext();
+    if (!alarmAudioCtx) return;
+    const now = alarmAudioCtx.currentTime;
+    const osc = alarmAudioCtx.createOscillator();
+    const gain = alarmAudioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.linearRampToValueAtTime(1320, now + 0.22);
+    osc.frequency.linearRampToValueAtTime(880, now + 0.45);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.45, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+    osc.connect(gain);
+    gain.connect(alarmAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+  } catch (e) {}
+}
+
+window.stopOrderAlarm = (showMsg = false) => {
+  if (alarmLoopTimer) {
+    clearInterval(alarmLoopTimer);
+    alarmLoopTimer = null;
+  }
+  const banner = document.getElementById('orderAlarmBanner');
+  if (banner) banner.style.display = 'none';
+  if (showMsg) window.toast('🔇 Alarm အသံ ရပ်လိုက်ပါပြီ');
+};
+
+function triggerNewOrderAlert(order) {
+  const customerName = order.customer?.name || 'Customer';
+  const phone = order.customer?.phone || '';
+  const totalText = Number(order.total || 0).toLocaleString() + ' Ks';
+  const summary = `${customerName} (${phone}) • ${totalText} • ${order.payment || 'COD'}`;
+
+  const banner = document.getElementById('orderAlarmBanner');
+  const sumEl = document.getElementById('alarmOrderSummary');
+  if (sumEl) sumEl.innerText = summary;
+  if (banner) banner.style.display = 'block';
+
+  window.toast(`🛒 Order အသစ်တက်လာပါပြီ! ${summary}`);
+
+  if (navigator.vibrate) {
+    navigator.vibrate([600, 200, 600, 200, 600]);
+  }
+
+  playSingleSirenBurst();
+  if (alarmLoopTimer) clearInterval(alarmLoopTimer);
+  alarmLoopTimer = setInterval(playSingleSirenBurst, 1200);
+  setTimeout(() => window.stopOrderAlarm(false), 30000);
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(`🛒 Order အသစ်: ${customerName} (${totalText})`, {
+        body: `ဖုန်း: ${phone} | Payment: ${order.payment || 'COD'}`,
+        requireInteraction: true
+      });
+    } catch (e) {}
+  }
+}
+
+window.testOrderAlarm = () => {
+  triggerNewOrderAlert({
+    customer: { name: 'Test Customer', phone: '0912345678' },
+    total: 25000,
+    payment: 'KPay'
+  });
+};
+
+window.enableAlertSystem = async (manual = false) => {
+  unlockAudioContext();
+  if (!("Notification" in window)) {
+    if (manual) window.toast('⚠️ ဒီ Browser မှာ Notification မရပါ');
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  const btn = document.getElementById('notifPermBtn');
+  if (perm === 'granted') {
+    if (btn) btn.innerHTML = '<i class="fas fa-bell"></i> Alert/Noti ဖွင့်ပြီး';
+    if (manual) window.toast('✅ Notification & Alarm ဖွင့်ပြီးပါပြီ');
+    await registerFCMToken();
+  } else if (manual) {
+    window.toast('⚠️ Notification Permission ပိတ်ထားပါသည်');
+  }
+};
+
+async function registerFCMToken() {
+  if (!messaging || !("serviceWorker" in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+    const opts = { serviceWorkerRegistration: reg };
+    if (VAPID_PUBLIC_KEY) opts.vapidKey = VAPID_PUBLIC_KEY;
+    const token = await getToken(messaging, opts);
+    if (token) {
+      await setDoc(doc(db, "admin_devices", token.slice(-24)), {
+        token,
+        updatedAt: new Date().toISOString(),
+        userAgent: navigator.userAgent
+      }, { merge: true });
+      const statusEl = document.getElementById('fcmTokenStatus');
+      if (statusEl) statusEl.innerText = '✅ Push Token Registered: ' + token.slice(0, 28) + '...';
+    }
+  } catch (e) {
+    const statusEl = document.getElementById('fcmTokenStatus');
+    if (statusEl) statusEl.innerText = 'ℹ️ FCM Token setup: ' + e.message;
+  }
+}
+
+if (messaging) {
+  onMessage(messaging, (payload) => {
+    triggerNewOrderAlert({
+      customer: { name: payload.notification?.title || 'New Push Order', phone: '' },
+      total: 0,
+      payment: payload.notification?.body || 'Push'
+    });
+  });
+}
+
+document.addEventListener('pointerdown', () => {
+  unlockAudioContext();
+  if ("Notification" in window && Notification.permission === "default") {
+    window.enableAlertSystem(false);
+  }
+}, { once: true });
+
+// ============ TOAST & CLOCK ============
+window.toast = (msg) => {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+};
+
+setInterval(() => {
+  document.getElementById('liveClock').innerText = new Date().toLocaleString('en-GB');
+}, 1000);
+
+// ============ AUTO UPDATE WATCHER (ADMIN) ============
+let adminFileSignature = "";
+let adminUpdating = false;
+
+function computeSignature(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return str.length + "_" + hash;
+}
+
+async function checkAdminAppUpdate(manual = false) {
+  if (adminUpdating) return;
+  try {
+    const cleanUrl = window.location.href.split('#')[0];
+    const sep = cleanUrl.includes('?') ? '&' : '?';
+    const resp = await fetch(cleanUrl + sep + '_upd=' + Date.now(), {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' }
+    });
+    if (!resp.ok) return;
+    const html = await resp.text();
+    const sig = computeSignature(html);
+    if (!adminFileSignature) {
+      adminFileSignature = sig;
+      if (manual) window.toast('✅ နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်');
+      return;
+    }
+    if (adminFileSignature !== sig) {
+      adminUpdating = true;
+      window.toast('🔄 Update အသစ် တွေ့ရှိ — Auto Update လုပ်နေပါသည်...');
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      setTimeout(() => {
+        window.location.replace(cleanUrl + sep + 'v=' + Date.now());
+      }, 1200);
+    } else if (manual) {
+      window.toast('✅ နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်');
+    }
+  } catch (e) {
+    if (manual) window.location.reload();
+  }
+}
+
+window.forceAppUpdate = () => checkAdminAppUpdate(true);
+
+function startAdminAutoUpdate() {
+  checkAdminAppUpdate(false);
+  setInterval(() => checkAdminAppUpdate(false), 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkAdminAppUpdate(false);
+  });
+}
+
+// ============ PIN LOCK ============
+function checkLock() {
+  if (sessionStorage.getItem('myorder_admin_unlocked') === '1') {
+    document.getElementById('adminLock').style.display = 'none';
+  }
+}
+window.unlockAdmin = () => {
+  unlockAudioContext();
+  const savedPin = localStorage.getItem('myorder_admin_pin') || shopConfig.adminPin || '1234';
+  const input = document.getElementById('pinInput').value.trim();
+  if (input === String(savedPin)) {
+    sessionStorage.setItem('myorder_admin_unlocked', '1');
+    document.getElementById('adminLock').style.display = 'none';
+    window.enableAlertSystem(false);
+    window.toast('✅ Admin Command Center မှ ကြိုဆိုပါသည်');
+  } else {
+    window.toast('❌ PIN မှားယွင်းနေပါသည်');
+  }
+};
+window.lockAdmin = () => {
+  sessionStorage.removeItem('myorder_admin_unlocked');
+  location.reload();
+};
+checkLock();
+
+// ============ NAVIGATION ============
+window.switchTab = (tab, btnEl) => {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+
+  const titles = {
+    dashboard: 'Dashboard Overview',
+    orders: 'အော်ဒါ စီမံခန့်ခွဲမှု',
+    products: 'ကုန်ပစ္စည်း စီမံခန့်ခွဲမှု',
+    credits: 'အကြွေးစာရင်း (Credit Ledger)',
+    loanacc: 'ချေးငွေစာရင်းမှတ်စနစ် (Loan Acc)',
+    chats: 'Customer Live Chat',
+    qa: 'Q&A နှင့် Reviews',
+    contacts: 'ဆက်သွယ်စာများ',
+    settings: 'ဆိုင် Settings & Broadcast'
+  };
+  document.getElementById('pageHeading').innerText = titles[tab] || 'Admin';
+
+  if (tab === 'loanacc') {
+    window.renderLoanDashboard();
+    window.renderLoanDaily();
+    window.renderLoanMonthly();
+  }
+};
+
+window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+// ============ REALTIME LISTENERS ============
+function initRealtimeSync() {
+  onSnapshot(collection(db, "orders"), (snap) => {
+    const newOrdersList = [];
+    snap.docChanges().forEach((ch) => {
+      if (ch.type === 'added' && ordersSnapshotInitialized && !seenOrderIds.has(ch.doc.id)) {
+        newOrdersList.push({ id: ch.doc.id, ...ch.doc.data() });
+      }
+      seenOrderIds.add(ch.doc.id);
+    });
+
+    allOrders = [];
+    snap.forEach(d => allOrders.push({ id: d.id, ...d.data() }));
+    allOrders.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    if (ordersSnapshotInitialized && newOrdersList.length > 0) {
+      triggerNewOrderAlert(newOrdersList[0]);
+    }
+    ordersSnapshotInitialized = true;
+
+    updateDashboard();
+    window.renderOrders();
+    renderCredits();
+  });
+
+  onSnapshot(collection(db, "products"), (snap) => {
+    allProducts = [];
+    snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+    document.getElementById('prodCountLabel').innerText = allProducts.length;
+    updateDashboard();
+    window.renderAdminProducts();
+  });
+
+  onSnapshot(collection(db, "chats"), (snap) => {
+    allChats = [];
+    snap.forEach(d => allChats.push({ id: d.id, ...d.data() }));
+    allChats.sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+    renderChatSystem();
+  });
+
+  onSnapshot(collection(db, "qa"), (snap) => {
+    allQA = [];
+    snap.forEach(d => allQA.push({ id: d.id, ...d.data() }));
+    renderQA();
+  });
+
+  onSnapshot(collection(db, "reviews"), (snap) => {
+    allReviews = [];
+    snap.forEach(d => allReviews.push({ id: d.id, ...d.data() }));
+    renderReviews();
+  });
+
+  onSnapshot(collection(db, "contacts"), (snap) => {
+    allContacts = [];
+    snap.forEach(d => allContacts.push({ id: d.id, ...d.data() }));
+    renderContacts();
+  });
+
+  onSnapshot(doc(db, "settings", "config"), (ds) => {
+    if (ds.exists()) {
+      shopConfig = ds.data();
+      populateSettingsForm(shopConfig);
+      if (shopConfig.shopName) document.getElementById('sideShopName').innerText = shopConfig.shopName;
+    }
+  });
+}
+
+// ============ DASHBOARD & ANALYTICS ============
+function updateDashboard() {
+  const approved = allOrders.filter(o => o.status === 'approved');
+  const pending = allOrders.filter(o => o.status === 'pending');
+  const credits = allOrders.filter(o => o.payment === 'Credit' && o.creditStatus !== 'cleared' && o.status !== 'rejected');
+  const lowStock = allProducts.filter(p => (p.stock ?? 0) <= 5);
+
+  const totalRev = approved.reduce((s, o) => s + Number(o.total || 0), 0);
+  const todayStr = new Date().toLocaleDateString('en-GB');
+  const todayRev = approved.filter(o => o.dateStr === todayStr).reduce((s, o) => s + Number(o.total || 0), 0);
+  const creditSum = credits.reduce((s, o) => s + Number(o.total || 0), 0);
+
+  document.getElementById('kpiRevenue').innerText = totalRev.toLocaleString() + ' Ks';
+  document.getElementById('kpiTodayRev').innerText = `ယနေ့ရောင်းရငွေ: ${todayRev.toLocaleString()} Ks`;
+  document.getElementById('kpiPending').innerText = pending.length;
+  document.getElementById('kpiTotalOrders').innerText = `စုစုပေါင်း အော်ဒါ: ${allOrders.length}`;
+  document.getElementById('kpiCredit').innerText = creditSum.toLocaleString() + ' Ks';
+  document.getElementById('kpiCreditCount').innerText = `အကြွေးစာရင်း: ${credits.length} ခု`;
+  document.getElementById('kpiLowStock').innerText = lowStock.length;
+  document.getElementById('kpiTotalProducts').innerText = `စုစုပေါင်း ပစ္စည်း: ${allProducts.length}`;
+
+  const bPend = document.getElementById('badgePending');
+  bPend.style.display = pending.length > 0 ? 'inline-block' : 'none';
+  bPend.innerText = pending.length;
+
+  const bCred = document.getElementById('badgeCredits');
+  bCred.style.display = credits.length > 0 ? 'inline-block' : 'none';
+  bCred.innerText = credits.length;
+
+  const feed = document.getElementById('recentOrdersFeed');
+  feed.innerHTML = allOrders.slice(0, 5).map(o => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
+      <div>
+        <strong>${o.customer?.name || 'Customer'}</strong>
+        <span style="color:var(--text-light);">(${o.customer?.phone || ''})</span>
+        <div style="font-size:11px; color:var(--text-light);">${o.dateStr || ''} ${o.timeStr || ''} • ${o.payment}</div>
+      </div>
+      <div style="text-align:right;">
+        <strong style="color:var(--primary); display:block;">${Number(o.total||0).toLocaleString()} Ks</strong>
+        <span class="badge ${o.status==='approved'?'b-approved':o.status==='rejected'?'b-rejected':'b-pending'}">${o.status}</span>
+      </div>
+    </div>
+  `).join('') || '<p style="color:var(--text-light); font-size:13px;">အော်ဒါ မရှိသေးပါ</p>';
+
+  renderChart(approved);
+}
+
+function renderChart(approvedOrders) {
+  const ctx = document.getElementById('salesChart');
+  if (!ctx || typeof Chart === 'undefined') return;
+
+  const catTotals = {};
+  approvedOrders.forEach(o => {
+    (o.items || []).forEach(it => {
+      const prod = allProducts.find(p => p.id === it.id);
+      const cat = prod?.cat || 'အထွေထွေ';
+      catTotals[cat] = (catTotals[cat] || 0) + (Number(it.price || 0) * Number(it.qty || 1));
+    });
+  });
+
+  const labels = Object.keys(catTotals);
+  const data = Object.values(catTotals);
+
+  if (salesChartInstance) salesChartInstance.destroy();
+  salesChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.length ? labels : ['No Sales Yet'],
+      datasets: [{
+        label: 'ရောင်းရငွေ (Ks)',
+        data: data.length ? data : [0],
+        backgroundColor: ['#0ea5e9', '#10b981', '#a855f7', '#f59e0b', '#ec4899'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+      }
+    }
+  });
+}
+
+// ============ ORDERS MANAGEMENT ============
+window.setOrderFilter = (f, btn) => {
+  currentOrderFilter = f;
+  document.querySelectorAll('#orderFilters .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  window.renderOrders();
+};
+
+window.renderOrders = () => {
+  const kw = (document.getElementById('orderSearch')?.value || '').toLowerCase().trim();
+  let list = [...allOrders];
+
+  if (currentOrderFilter === 'pending') list = list.filter(o => o.status === 'pending');
+  else if (currentOrderFilter === 'approved') list = list.filter(o => o.status === 'approved');
+  else if (currentOrderFilter === 'rejected') list = list.filter(o => o.status === 'rejected');
+  else if (currentOrderFilter === 'shipping') list = list.filter(o => o.deliveryStatus === 'shipping');
+  else if (currentOrderFilter === 'delivered') list = list.filter(o => o.deliveryStatus === 'delivered');
+
+  if (kw) {
+    list = list.filter(o =>
+      o.id.toLowerCase().includes(kw) ||
+      (o.customer?.name || '').toLowerCase().includes(kw) ||
+      (o.customer?.phone || '').includes(kw)
+    );
+  }
+
+  const box = document.getElementById('ordersContainer');
+  if (list.length === 0) {
+    box.innerHTML = '<p style="text-align:center; padding:30px; color:var(--text-light);">အော်ဒါ မတွေ့ပါ</p>';
+    return;
+  }
+
+  box.innerHTML = list.map(o => {
+    const sBadge = o.status === 'approved' ? 'b-approved' : (o.status === 'rejected' ? 'b-rejected' : 'b-pending');
+    const isCredit = o.payment === 'Credit';
+    const hasGPS = /(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.test(o.customer?.address || '');
+
+    return `
+      <div class="order-box">
+        <div class="order-head">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:15px; color:var(--primary);">#${o.id.slice(0,6)}</strong>
+              <span class="badge ${sBadge}">${o.status.toUpperCase()}</span>
+              ${isCredit
+                ? `<span class="badge b-credit"><i class="fas fa-hand-holding-usd"></i> Credit (${o.creditStatus === 'cleared' ? 'ရှင်းပြီး' : 'အကြွေးကျန်'})</span>`
+                : `<span class="badge" style="background:var(--glass);">${o.payment}</span>`}
+              <span class="badge" style="background:rgba(14,165,233,0.15); color:var(--primary);"><i class="fas fa-truck"></i> ${o.deliveryStatus || 'preparing'}</span>
+            </div>
+            <div style="margin-top:6px; font-size:14px;">
+              <strong><i class="fas fa-user"></i> ${o.customer?.name || '-'}</strong> |
+              <a href="tel:${o.customer?.phone}" style="color:var(--secondary); text-decoration:none; font-weight:bold;"><i class="fas fa-phone"></i> ${o.customer?.phone || '-'}</a>
+            </div>
+            <div style="font-size:12px; color:var(--text-light); margin-top:4px;"><i class="fas fa-location-dot"></i> ${o.customer?.address || '-'}</div>
+            ${o.notes ? `<div style="font-size:12px; color:var(--accent); margin-top:4px;"><i class="fas fa-note-sticky"></i> မှတ်ချက်: ${o.notes}</div>` : ''}
+          </div>
+
+          <div style="text-align:right;">
+            <div style="font-size:18px; font-weight:900; color:var(--secondary);">${Number(o.total||0).toLocaleString()} Ks</div>
+            <div style="font-size:11px; color:var(--text-light);">${o.dateStr || ''} | ${o.timeStr || ''}</div>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.25); padding:10px 12px; border-radius:10px; margin:10px 0;">
+          ${(o.items || []).map(i => `
+            <div style="display:flex; justify-content:space-between; font-size:13px; padding:3px 0;">
+              <span>${i.name} ${i.variant ? `<small style="color:var(--accent);">(${i.variant})</small>` : ''} × <strong>${i.qty}</strong></span>
+              <span>${(Number(i.price)*Number(i.qty)).toLocaleString()} Ks</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+          ${o.paySlip ? `<a href="${o.paySlip}" target="_blank" class="btn btn-sm" style="border-color:var(--secondary); color:var(--secondary);"><i class="fas fa-receipt"></i> ငွေလွှဲပြေစာ ကြည့်ရန်</a>` : ''}
+          ${hasGPS ? `<button class="btn btn-sm btn-primary" onclick='window.openOrderMap(${JSON.stringify(o.customer?.address || "")})'><i class="fas fa-map-marked-alt"></i> GPS မြေပုံကြည့်ရန်</button>` : ''}
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--border); padding-top:12px;">
+          ${o.status === 'pending' ? `
+            <button class="btn btn-success btn-sm" onclick="window.approveOrder('${o.id}')"><i class="fas fa-check"></i> အတည်ပြုမည် (Approve + Stock နှုတ်)</button>
+            <button class="btn btn-danger btn-sm" onclick="window.updateOrderStatus('${o.id}', 'rejected')"><i class="fas fa-times"></i> ပယ်ဖျက်</button>
+          ` : ''}
+
+          <select class="input" style="width:auto; padding:6px 10px; font-size:12px;" onchange="window.updateDelivery('${o.id}', this.value)">
+            <option value="preparing" ${(o.deliveryStatus||'preparing')==='preparing'?'selected':''}>📦 ပြင်ဆင်နေသည် (Preparing)</option>
+            <option value="shipping" ${o.deliveryStatus==='shipping'?'selected':''}>🚚 ပို့ဆောင်နေသည် (Shipping)</option>
+            <option value="delivered" ${o.deliveryStatus==='delivered'?'selected':''}>✅ ပို့ပြီးပါပြီ (Delivered)</option>
+          </select>
+
+          <button class="btn btn-sm" style="margin-left:auto; color:var(--danger); border-color:rgba(239,68,68,0.4);" onclick="window.deleteOrder('${o.id}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.approveOrder = async (orderId) => {
+  const order = allOrders.find(o => o.id === orderId);
+  if (!order) return;
+  try {
+    for (const item of (order.items || [])) {
+      const prod = allProducts.find(p => p.id === item.id);
+      if (prod && typeof prod.stock === 'number') {
+        const newStock = Math.max(0, prod.stock - Number(item.qty || 1));
+        await updateDoc(doc(db, "products", prod.id), { stock: newStock });
+      }
+    }
+    await updateDoc(doc(db, "orders", orderId), {
+      status: 'approved',
+      approvedAt: new Date().toISOString()
+    });
+    window.toast('✅ အော်ဒါ အတည်ပြုပြီး Stock နှုတ်ပြီးပါပြီ');
+  } catch (e) {
+    window.toast('❌ Error: ' + e.message);
+  }
+};
+
+window.updateOrderStatus = async (orderId, status) => {
+  try {
+    await updateDoc(doc(db, "orders", orderId), { status });
+    window.toast('✅ Status ပြောင်းလဲပြီးပါပြီ');
+  } catch (e) { window.toast('❌ Error: ' + e.message); }
+};
+
+window.updateDelivery = async (orderId, deliveryStatus) => {
+  const payload = { deliveryStatus };
+  if (deliveryStatus === 'shipping') payload.shippedAt = new Date().toISOString();
+  if (deliveryStatus === 'delivered') payload.deliveredAt = new Date().toISOString();
+  try {
+    await updateDoc(doc(db, "orders", orderId), payload);
+    window.toast('🚚 Delivery Status အပ်ဒိတ်လုပ်ပြီး');
+  } catch (e) { window.toast('❌ Error: ' + e.message); }
+};
+
+window.deleteOrder = async (orderId) => {
+  if (!confirm('ဒီအော်ဒါကို အပြီးတိုင် ဖျက်မှာ သေချာပါသလား?')) return;
+  try {
+    await deleteDoc(doc(db, "orders", orderId));
+    window.toast('🗑️ အော်ဒါ ဖျက်ပြီးပါပြီ');
+  } catch (e) { window.toast('❌ Error'); }
+};
+
+window.openOrderMap = (addr) => {
+  const m = addr.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+  if (!m) return window.toast('GPS Coordinates မတွေ့ပါ');
+  const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+  document.getElementById('mapAddrText').innerText = addr;
+  document.getElementById('googleMapExtLink').href = `https://www.google.com/maps?q=${lat},${lng}`;
+  document.getElementById('mapModal').classList.add('active');
+
+  setTimeout(() => {
+    if (adminMapInstance) { adminMapInstance.remove(); adminMapInstance = null; }
+    adminMapInstance = L.map('adminOrderMap').setView([lat, lng], 16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(adminMapInstance);
+    L.marker([lat, lng]).addTo(adminMapInstance).bindPopup(`<b>Customer Location</b><br>${addr}`).openPopup();
+  }, 200);
+};
+
+// ============ CREDITS LEDGER ============
+function renderCredits() {
+  const credits = allOrders.filter(o => o.payment === 'Credit' && o.status !== 'rejected');
+  const unpaid = credits.filter(o => o.creditStatus !== 'cleared');
+  const totalUnpaid = unpaid.reduce((s, o) => s + Number(o.total || 0), 0);
+
+  document.getElementById('creditTotalBadge').innerText = `အကြွေးကျန် စုစုပေါင်း: ${totalUnpaid.toLocaleString()} Ks`;
+
+  const box = document.getElementById('creditsContainer');
+  if (credits.length === 0) {
+    box.innerHTML = '<p style="text-align:center; padding:26px; color:var(--text-light);">အကြွေးစာရင်း မရှိပါ</p>';
+    return;
+  }
+
+  box.innerHTML = credits.map(o => {
+    const isCleared = o.creditStatus === 'cleared';
+    return `
+      <div class="order-box" style="border-color:${isCleared ? 'var(--border)' : 'rgba(168,85,247,0.6)'};">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="font-size:15px;">${o.customer?.name || '-'}</strong>
+            <span style="color:var(--primary); font-weight:bold; margin-left:6px;">(${o.customer?.phone || '-'})</span>
+            <div style="font-size:12px; color:var(--text-light);">${o.dateStr} • #${o.id.slice(0,6)}</div>
+            <div style="font-size:12px; margin-top:4px;">${(o.items||[]).map(i=>`${i.name}×${i.qty}`).join(', ')}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:18px; font-weight:900; color:${isCleared ? 'var(--secondary)' : '#d8b4fe'};">${Number(o.total||0).toLocaleString()} Ks</div>
+            ${isCleared
+              ? `<span class="badge b-approved"><i class="fas fa-check-circle"></i> ရှင်းလင်းပြီး</span>`
+              : `<button class="btn btn-success btn-sm" style="margin-top:6px;" onclick="window.clearCredit('${o.id}')"><i class="fas fa-check-double"></i> အကြွေးရှင်းပြီး (Clear)</button>`}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.clearCredit = async (orderId) => {
+  if (!confirm('ဒီ Customer ရဲ့ အကြွေးစာရင်းကို ရှင်းလင်းပြီးအဖြစ် မှတ်သားမလား?')) return;
+  try {
+    await updateDoc(doc(db, "orders", orderId), {
+      creditStatus: 'cleared',
+      status: 'approved',
+      clearedAt: new Date().toISOString()
+    });
+    window.toast('✅ အကြွေးစာရင်း ရှင်းလင်းပြီးပါပြီ');
+  } catch (e) { window.toast('❌ Error'); }
+};
+
+// ============ PRODUCTS MANAGEMENT ============
+window.renderAdminProducts = () => {
+  const kw = (document.getElementById('prodSearch')?.value || '').toLowerCase().trim();
+  const list = kw ? allProducts.filter(p => p.name.toLowerCase().includes(kw) || (p.cat||'').toLowerCase().includes(kw)) : allProducts;
+
+  const grid = document.getElementById('adminProdGrid');
+  if (list.length === 0) {
+    grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-light);">ကုန်ပစ္စည်း မရှိပါ</p>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const prev = p.prevPrice && p.prevPrice !== p.price
+      ? `<small style="color:${p.price > p.prevPrice ? 'var(--success)' : 'var(--danger)'}; margin-left:6px;">(ယခင်: ${Number(p.prevPrice).toLocaleString()})</small>`
+      : '';
+    return `
+      <div class="prod-card">
+        <img src="${p.img || 'https://via.placeholder.com/200'}" onerror="this.src='https://via.placeholder.com/200'">
+        <div class="prod-body">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+            <strong style="font-size:15px;">${p.name}</strong>
+            <span class="badge" style="background:var(--glass);">${p.cat || '-'}</span>
+          </div>
+          <div style="margin:6px 0; font-size:16px; font-weight:900; color:var(--primary);">
+            ${Number(p.price||0).toLocaleString()} Ks ${prev}
+          </div>
+          <div style="font-size:12px; color:${(p.stock??0)<=5 ? 'var(--danger)' : 'var(--secondary)'}; font-weight:bold; margin-bottom:10px;">
+            လက်ကျန် (Stock): ${p.stock ?? 0} ခု
+          </div>
+          <div style="display:flex; gap:6px; margin-top:auto;">
+            <button class="btn btn-sm" style="flex:1;" onclick="window.quickStock('${p.id}', 1)"><i class="fas fa-plus"></i> Stock</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="window.openProductModal('${p.id}')"><i class="fas fa-edit"></i> ပြင်</button>
+            <button class="btn btn-danger btn-sm" onclick="window.deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.quickStock = async (id, delta) => {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  const newStock = Math.max(0, (Number(p.stock) || 0) + delta);
+  await updateDoc(doc(db, "products", id), { stock: newStock });
+  window.toast(`📦 "${p.name}" Stock: ${newStock}`);
+};
+
+window.openProductModal = (id = '') => {
+  document.getElementById('editProdId').value = id;
+  document.getElementById('pImgPreview').innerHTML = '';
+  if (id) {
+    const p = allProducts.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('prodModalTitle').innerHTML = '<i class="fas fa-edit"></i> ကုန်ပစ္စည်း ပြင်ဆင်ရန်';
+    document.getElementById('editOldPrice').value = p.price || 0;
+    document.getElementById('pName').value = p.name || '';
+    document.getElementById('pPrice').value = p.price || 0;
+    document.getElementById('pStock').value = p.stock ?? 0;
+    document.getElementById('pCat').value = p.cat || '';
+    document.getElementById('pImg').value = p.img || '';
+    document.getElementById('pDesc').value = p.desc || '';
+    document.getElementById('pVariants').value = (p.variants || []).map(v => `${v.type}: ${v.options.join(', ')}`).join(' | ');
+    if (p.img) document.getElementById('pImgPreview').innerHTML = `<img src="${p.img}" style="width:70px;height:70px;border-radius:10px;object-fit:cover;">`;
+  } else {
+    document.getElementById('prodModalTitle').innerHTML = '<i class="fas fa-plus"></i> ကုန်ပစ္စည်း အသစ်ထည့်ရန်';
+    document.getElementById('editOldPrice').value = '';
+    document.getElementById('pName').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pStock').value = '10';
+    document.getElementById('pCat').value = '';
+    document.getElementById('pImg').value = '';
+    document.getElementById('pDesc').value = '';
+    document.getElementById('pVariants').value = '';
+  }
+  document.getElementById('productModal').classList.add('active');
+};
+
+window.uploadProductImg = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const btn = document.getElementById('saveProdBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ပုံတင်နေသည်...';
+  try {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async () => {
+      const fd = new FormData();
+      fd.append('image', reader.result.split(',')[1]);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('pImg').value = data.data.url;
+        document.getElementById('pImgPreview').innerHTML = `<img src="${data.data.url}" style="width:70px;height:70px;border-radius:10px;object-fit:cover;">`;
+        window.toast('✅ ပုံတင်ပြီးပါပြီ');
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-check"></i> သိမ်းဆည်းမည်';
+    };
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check"></i> သိမ်းဆည်းမည်';
+    window.toast('❌ ပုံတင်မရပါ');
+  }
+};
+
+function parseVariants(str) {
+  if (!str.trim()) return [];
+  return str.split('|').map(part => {
+    const [type, opts] = part.split(':');
+    if (!type || !opts) return null;
+    return {
+      type: type.trim(),
+      options: opts.split(',').map(o => o.trim()).filter(Boolean)
+    };
+  }).filter(Boolean);
+}
+
+window.saveProduct = async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editProdId').value;
+  const oldPrice = Number(document.getElementById('editOldPrice').value || 0);
+  const newPrice = Number(document.getElementById('pPrice').value);
+
+  const payload = {
+    name: document.getElementById('pName').value.trim(),
+    price: newPrice,
+    stock: Number(document.getElementById('pStock').value),
+    cat: document.getElementById('pCat').value.trim(),
+    img: document.getElementById('pImg').value.trim() || 'https://via.placeholder.com/300',
+    desc: document.getElementById('pDesc').value.trim(),
+    variants: parseVariants(document.getElementById('pVariants').value)
+  };
+
+  if (id && oldPrice > 0 && oldPrice !== newPrice) {
+    payload.prevPrice = oldPrice;
+  }
+
+  try {
+    if (id) {
+      await updateDoc(doc(db, "products", id), payload);
+      window.toast('✅ ကုန်ပစ္စည်း ပြင်ဆင်ပြီးပါပြီ');
+    } else {
+      payload.createdAt = new Date().toISOString();
+      await addDoc(collection(db, "products"), payload);
+      window.toast('✅ ကုန်ပစ္စည်း အသစ်ထည့်ပြီးပါပြီ');
+    }
+    window.closeModal('productModal');
+  } catch (err) {
+    window.toast('❌ Error: ' + err.message);
+  }
+};
+
+window.deleteProduct = async (id) => {
+  if (!confirm('ဒီပစ္စည်းကို ဖျက်မှာ သေချာပါသလား?')) return;
+  try {
+    await deleteDoc(doc(db, "products", id));
+    window.toast('🗑️ ပစ္စည်း ဖျက်ပြီးပါပြီ');
+  } catch (e) { window.toast('❌ Error'); }
+};
+
+// ============ LIVE CHAT SYSTEM ============
+function renderChatSystem() {
+  const usersMap = {};
+  allChats.forEach(m => {
+    if (!m.phone) return;
+    if (!usersMap[m.phone]) {
+      usersMap[m.phone] = { phone: m.phone, name: m.customerName || m.phone, lastMsg: m.message, time: m.timestamp, lastFrom: m.from };
+    } else {
+      if (m.customerName && m.from === 'customer') usersMap[m.phone].name = m.customerName;
+      usersMap[m.phone].lastMsg = m.message;
+      usersMap[m.phone].time = m.timestamp;
+      usersMap[m.phone].lastFrom = m.from;
+    }
+  });
+
+  const userList = Object.values(usersMap).sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0));
+  const unreadCustomers = userList.filter(u => u.lastFrom === 'customer').length;
+  const bChat = document.getElementById('badgeChats');
+  bChat.style.display = unreadCustomers > 0 ? 'inline-block' : 'none';
+  bChat.innerText = unreadCustomers;
+
+  const listEl = document.getElementById('chatUserList');
+  listEl.innerHTML = userList.map(u => `
+    <div class="chat-user-item ${activeChatPhone === u.phone ? 'active' : ''}" onclick="window.selectChatUser('${u.phone}', '${u.name.replace(/'/g, "\\'")}')">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:13px;">${u.name}</strong>
+        ${u.lastFrom === 'customer' ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--primary);"></span>' : ''}
+      </div>
+      <div style="font-size:11px; color:var(--primary);">${u.phone}</div>
+      <div style="font-size:12px; color:var(--text-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px;">${u.lastMsg}</div>
+    </div>
+  `).join('') || '<p style="text-align:center; color:var(--text-light); font-size:12px; padding:20px;">Chat မရှိသေးပါ</p>';
+
+  if (activeChatPhone) renderActiveChatFeed();
+}
+
+window.selectChatUser = (phone, name) => {
+  activeChatPhone = phone;
+  document.getElementById('activeChatHeader').innerText = name;
+  document.getElementById('activeChatPhone').innerText = phone;
+  renderChatSystem();
+};
+
+function renderActiveChatFeed() {
+  const feed = document.getElementById('adminChatFeed');
+  const msgs = allChats.filter(m => m.phone === activeChatPhone);
+  feed.innerHTML = msgs.map(m => `
+    <div class="msg-bubble ${m.from === 'admin' ? 'msg-admin' : 'msg-customer'}">
+      <div>${m.message}</div>
+      <div style="font-size:10px; opacity:0.7; margin-top:4px; text-align:right;">
+        ${m.timestamp ? new Date(m.timestamp).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) : ''}
+      </div>
+    </div>
+  `).join('');
+  feed.scrollTop = feed.scrollHeight;
+}
+
+window.sendAdminChat = async () => {
+  if (!activeChatPhone) return window.toast('Customer အရင်ရွေးပါ');
+  const inp = document.getElementById('adminChatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  try {
+    await addDoc(collection(db, "chats"), {
+      phone: activeChatPhone,
+      message: msg,
+      from: 'admin',
+      timestamp: new Date().toISOString()
+    });
+  } catch (e) { window.toast('❌ မက်ဆေ့ချ် ပို့မရပါ'); }
+};
+
+// ============ Q&A AND REVIEWS ============
+function renderQA() {
+  const unanswered = allQA.filter(q => !q.answer);
+  const bQA = document.getElementById('badgeQA');
+  bQA.style.display = unanswered.length > 0 ? 'inline-block' : 'none';
+  bQA.innerText = unanswered.length;
+
+  const box = document.getElementById('adminQAList');
+  if (allQA.length === 0) {
+    box.innerHTML = '<p style="color:var(--text-light); font-size:13px;">မေးခွန်း မရှိသေးပါ</p>';
+    return;
+  }
+
+  box.innerHTML = allQA.map(q => {
+    const prod = allProducts.find(p => p.id === q.productId);
+    return `
+      <div class="order-box">
+        <div style="font-size:12px; color:var(--primary); font-weight:bold;">ပစ္စည်း: ${prod?.name || q.productId} | မေးသူ: ${q.name} (${q.date || ''})</div>
+        <div style="margin:6px 0; font-size:14px;"><strong>Q:</strong> ${q.question}</div>
+        ${q.answer
+          ? `<div style="color:var(--secondary); font-size:13px;"><strong>A:</strong> ${q.answer}</div>`
+          : `<div style="display:flex; gap:8px; margin-top:8px;">
+              <input type="text" id="ans_${q.id}" class="input" placeholder="အဖြေ ရိုက်ထည့်ပါ...">
+              <button class="btn btn-success btn-sm" onclick="window.replyQA('${q.id}')">ဖြေမည်</button>
+             </div>`}
+      </div>
+    `;
+  }).join('');
+}
+
+window.replyQA = async (id) => {
+  const ans = document.getElementById('ans_' + id)?.value.trim();
+  if (!ans) return window.toast('အဖြေ ရိုက်ထည့်ပါ');
+  await updateDoc(doc(db, "qa", id), { answer: ans, answered: true });
+  window.toast('✅ အဖြေပေးပြီးပါပြီ');
+};
+
+function renderReviews() {
+  const box = document.getElementById('adminReviewsList');
+  if (allReviews.length === 0) {
+    box.innerHTML = '<p style="color:var(--text-light); font-size:13px;">Review မရှိသေးပါ</p>';
+    return;
+  }
+  box.innerHTML = allReviews.map(r => {
+    const prod = allProducts.find(p => p.id === r.productId);
+    return `
+      <div class="order-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <div style="font-size:12px; color:var(--primary); font-weight:bold;">${prod?.name || 'Product'} • ${'⭐'.repeat(r.rating || 5)}</div>
+          <strong>${r.name}</strong> <small style="color:var(--text-light);">(${r.date || ''})</small>
+          <p style="font-size:13px; margin-top:4px;">${r.comment}</p>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="window.deleteReview('${r.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    `;
+  }).join('');
+}
+
+window.deleteReview = async (id) => {
+  if (!confirm('Review ကို ဖျက်မှာ သေချာပါသလား?')) return;
+  await deleteDoc(doc(db, "reviews", id));
+  window.toast('🗑️ Review ဖျက်ပြီး');
+};
+
+// ============ CONTACTS ============
+function renderContacts() {
+  const box = document.getElementById('adminContactsList');
+  if (allContacts.length === 0) {
+    box.innerHTML = '<p style="color:var(--text-light); font-size:13px;">ဆက်သွယ်စာ မရှိသေးပါ</p>';
+    return;
+  }
+  box.innerHTML = allContacts.map(c => `
+    <div class="order-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+      <div>
+        <strong>${c.name}</strong> <span style="color:var(--primary);">(${c.phone || '-'})</span>
+        <div style="font-size:11px; color:var(--text-light);">${c.date || ''}</div>
+        <p style="font-size:14px; margin-top:6px;">${c.message}</p>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="window.deleteContact('${c.id}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `).join('');
+}
+window.deleteContact = async (id) => {
+  await deleteDoc(doc(db, "contacts", id));
+  window.toast('🗑️ ဖျက်ပြီးပါပြီ');
+};
+
+// ============ SETTINGS & BROADCAST ============
+function populateSettingsForm(s) {
+  document.getElementById('setShopName').value = s.shopName || 'My Order';
+  document.getElementById('setTagline').value = s.tagline || '';
+  document.getElementById('setOwner').value = s.ownerName || '';
+  document.getElementById('setShopPhone').value = s.shopPhone || '';
+  document.getElementById('setDeliveryPhone').value = s.deliveryPhone || '';
+  document.getElementById('setPayPhone').value = s.paymentPhone || '';
+  document.getElementById('setMinOrder').value = s.minOrder || 5000;
+  document.getElementById('setOpenHour').value = s.openHour ?? 6;
+  document.getElementById('setCloseHour').value = s.closeHour ?? 21;
+  document.getElementById('setAddress').value = s.shopAddress || '';
+  document.getElementById('setReturn').value = s.returnPolicy || '';
+
+  document.getElementById('setCOD').checked = s.enableCOD !== false;
+  document.getElementById('setWave').checked = s.enableWavePay !== false;
+  document.getElementById('setKPay').checked = s.enableKPay !== false;
+  document.getElementById('setCredit').checked = s.enableCredit !== false;
+
+  document.getElementById('setPromoActive').checked = !!s.promoActive;
+  document.getElementById('setPromoTitle').value = s.promoTitle || '';
+  document.getElementById('setPromoSub').value = s.promoSub || '';
+  document.getElementById('setPromoLink').value = s.promoLink || '';
+
+  document.getElementById('setAnnActive').checked = !!s.announcementActive;
+  document.getElementById('setAnnText').value = s.announcementText || '';
+
+  document.getElementById('setFB').value = s.facebookLink || '';
+  document.getElementById('setTG').value = s.telegramLink || '';
+  document.getElementById('setVB').value = s.viberLink || '';
+  document.getElementById('setTT').value = s.tiktokLink || '';
+  document.getElementById('setYT').value = s.youtubeLink || '';
+  document.getElementById('setMap').value = s.mapsLink || '';
+  document.getElementById('setWeb').value = s.websiteLink || '';
+}
+
+window.saveSettings = async () => {
+  const newPin = document.getElementById('setAdminPin').value.trim();
+  if (newPin) localStorage.setItem('myorder_admin_pin', newPin);
+
+  const payload = {
+    shopName: document.getElementById('setShopName').value.trim(),
+    tagline: document.getElementById('setTagline').value.trim(),
+    ownerName: document.getElementById('setOwner').value.trim(),
+    shopPhone: document.getElementById('setShopPhone').value.trim(),
+    deliveryPhone: document.getElementById('setDeliveryPhone').value.trim(),
+    paymentPhone: document.getElementById('setPayPhone').value.trim(),
+    minOrder: Number(document.getElementById('setMinOrder').value) || 5000,
+    openHour: Number(document.getElementById('setOpenHour').value),
+    closeHour: Number(document.getElementById('setCloseHour').value),
+    shopAddress: document.getElementById('setAddress').value.trim(),
+    returnPolicy: document.getElementById('setReturn').value.trim(),
+    enableCOD: document.getElementById('setCOD').checked,
+    enableWavePay: document.getElementById('setWave').checked,
+    enableKPay: document.getElementById('setKPay').checked,
+    enableCredit: document.getElementById('setCredit').checked,
+    promoActive: document.getElementById('setPromoActive').checked,
+    promoTitle: document.getElementById('setPromoTitle').value.trim(),
+    promoSub: document.getElementById('setPromoSub').value.trim(),
+    promoLink: document.getElementById('setPromoLink').value.trim(),
+    announcementActive: document.getElementById('setAnnActive').checked,
+    announcementText: document.getElementById('setAnnText').value.trim(),
+    facebookLink: document.getElementById('setFB').value.trim(),
+    telegramLink: document.getElementById('setTG').value.trim(),
+    viberLink: document.getElementById('setVB').value.trim(),
+    tiktokLink: document.getElementById('setTT').value.trim(),
+    youtubeLink: document.getElementById('setYT').value.trim(),
+    mapsLink: document.getElementById('setMap').value.trim(),
+    websiteLink: document.getElementById('setWeb').value.trim()
+  };
+
+  try {
+    await setDoc(doc(db, "settings", "config"), payload, { merge: true });
+    window.toast('✅ ဆိုင် Settings များ သိမ်းဆည်းပြီးပါပြီ');
+  } catch (e) { window.toast('❌ Error: ' + e.message); }
+};
+
+window.sendBroadcast = async () => {
+  const msg = document.getElementById('broadcastInput').value.trim();
+  if (!msg) return window.toast('Broadcast စာသား ရိုက်ထည့်ပါ');
+  try {
+    await setDoc(doc(db, "settings", "config"), {
+      broadcastMessage: msg,
+      broadcastAt: new Date().toISOString()
+    }, { merge: true });
+    document.getElementById('broadcastInput').value = '';
+    window.toast('📢 Customer အားလုံးဆီ Broadcast ပို့ပြီးပါပြီ');
+  } catch (e) { window.toast('❌ Error: ' + e.message); }
+};
+
+// ============ CSV EXPORT ============
+window.exportOrdersCSV = () => {
+  if (allOrders.length === 0) return window.toast('Export လုပ်ရန် အော်ဒါ မရှိပါ');
+  const rows = [['OrderID', 'Date', 'Customer', 'Phone', 'Payment', 'Status', 'Delivery', 'Total']];
+  allOrders.forEach(o => {
+    rows.push([
+      o.id,
+      `"${o.dateStr || ''}"`,
+      `"${(o.customer?.name || '').replace(/"/g, '""')}"`,
+      `"${o.customer?.phone || ''}"`,
+      o.payment || '',
+      o.status || '',
+      o.deliveryStatus || '',
+      o.total || 0
+    ]);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `MyOrder_Report_${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+  window.toast('📥 CSV File ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ');
+};
+
+// ============ LOAN ACC MODULE LOGIC ============
+const LOAN_STORAGE_KEY = 'loan_tracker_clean_v2';
+let loanAppData = { dailyLoans: [], monthlyLoans: [] };
+let selectedLoanCalId = '';
+let loanCalMonthDate = new Date();
+let activeLoanMonthlyId = null;
+let loanPayMode = 'interest';
+
+function getLoanTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function fmtLoan(num) {
+  return Math.round(Number(num || 0)).toLocaleString('en-US') + ' ကျပ်';
+}
+
+function loadLoanData() {
+  try {
+    const saved = localStorage.getItem(LOAN_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      loanAppData.dailyLoans = Array.isArray(parsed.dailyLoans) ? parsed.dailyLoans : [];
+      loanAppData.monthlyLoans = Array.isArray(parsed.monthlyLoans) ? parsed.monthlyLoans : [];
+    } else {
+      loanAppData = { dailyLoans: [], monthlyLoans: [] };
+    }
+  } catch (e) {
+    loanAppData = { dailyLoans: [], monthlyLoans: [] };
+  }
+  updateLoanNavBadge();
+}
+
+function saveLoanData() {
+  localStorage.setItem(LOAN_STORAGE_KEY, JSON.stringify(loanAppData));
+  updateLoanNavBadge();
+}
+
+function updateLoanNavBadge() {
+  const totalBorrowers = loanAppData.dailyLoans.length + loanAppData.monthlyLoans.length;
+  const badge = document.getElementById('badgeLoanAcc');
+  if (badge) {
+    badge.style.display = totalBorrowers > 0 ? 'inline-block' : 'none';
+    badge.innerText = totalBorrowers;
+  }
+}
+
+window.switchLoanSubTab = (sub) => {
+  ['dashboard', 'daily', 'monthly', 'calendar', 'backup'].forEach(t => {
+    document.getElementById(`lview-${t}`).classList.remove('active');
+    document.getElementById(`ltab-${t}`).classList.remove('active');
+  });
+  document.getElementById(`lview-${sub}`).classList.add('active');
+  document.getElementById(`ltab-${sub}`).classList.add('active');
+
+  if (sub === 'dashboard') window.renderLoanDashboard();
+  if (sub === 'daily') window.renderLoanDaily();
+  if (sub === 'monthly') window.renderLoanMonthly();
+  if (sub === 'calendar') window.renderLoanMainCalendarTab();
+};
+
+function renderLoanRing(pct, color = '#10B981', size = 80, stroke = 7) {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  const r = (size - stroke) / 2;
+  const c = r * 2 * Math.PI;
+  const offset = c - (p / 100) * c;
+  return `
+    <div style="position:relative; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:${size}px; height:${size}px;">
+      <svg width="${size}" height="${size}">
+        <circle stroke="#1E293B" stroke-width="${stroke}" fill="transparent" r="${r}" cx="${size/2}" cy="${size/2}" />
+        <circle class="ring-progress" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c} ${c}" style="stroke-dashoffset:${offset};" fill="transparent" r="${r}" cx="${size/2}" cy="${size/2}" />
+      </svg>
+      <span style="position:absolute; font-family:monospace; font-weight:bold; font-size:12px; color:#fff;">${p}%</span>
+    </div>
+  `;
+}
+
+window.renderLoanDashboard = () => {
+  const today = getLoanTodayStr();
+  const badgeEl = document.getElementById('loan-today-badge');
+  if (badgeEl) badgeEl.textContent = today;
+
+  let dPrin = 0, dExpected = 0, dPaid = 0;
+  loanAppData.dailyLoans.forEach(l => {
+    dPrin += Number(l.principal);
+    dExpected += Number(l.totalPayable);
+    dPaid += Math.min(Number(l.totalPayable), Number(l.dailyAmount) * (l.paidDates || []).length);
+  });
+
+  let mPrin = 0, mIntPaid = 0;
+  loanAppData.monthlyLoans.forEach(m => {
+    mPrin += Number(m.remainingPrincipal);
+    (m.payments || []).forEach(p => { if (p.type === 'interest') mIntPaid += Number(p.amount); });
+  });
+
+  document.getElementById('ldash-kpis').innerHTML = `
+    <div class="kpi-card" style="border-left:4px solid #F59E0B;">
+      <div class="kpi-title">စုစုပေါင်းအရင်း</div>
+      <div class="kpi-val" style="color:#fbbf24; font-size:20px; margin-top:6px;">${fmtLoan(dPrin + mPrin)}</div>
+    </div>
+    <div class="kpi-card" style="border-left:4px solid #10B981;">
+      <div class="kpi-title">နေ့ပြန်သွင်းပြီး</div>
+      <div class="kpi-val" style="color:#34d399; font-size:20px; margin-top:6px;">${fmtLoan(dPaid)}</div>
+    </div>
+    <div class="kpi-card" style="border-left:4px solid #0ea5e9;">
+      <div class="kpi-title">လတိုးအတိုးရငွေ</div>
+      <div class="kpi-val" style="color:#38bdf8; font-size:20px; margin-top:6px;">${fmtLoan(mIntPaid)}</div>
+    </div>
+    <div class="kpi-card" style="border-left:4px solid #94a3b8;">
+      <div class="kpi-title">ချေးယူသူဦးရေ</div>
+      <div class="kpi-val" style="color:#fff; font-size:20px; margin-top:6px;">${loanAppData.dailyLoans.length + loanAppData.monthlyLoans.length} ဦး</div>
+    </div>
+  `;
+
+  const dPct = dExpected > 0 ? (dPaid / dExpected) * 100 : 0;
+  document.getElementById('ldash-daily-summary').innerHTML = `
+    ${renderLoanRing(dPct, '#10B981', 80, 7)}
+    <div style="flex:1; font-size:13px; display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">ပြန်ရမည့်ငွေ:</span><strong style="color:#fff;">${fmtLoan(dExpected)}</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">သွင်းပြီး:</span><strong style="color:#34d399;">${fmtLoan(dPaid)}</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">လက်ကျန်:</span><strong style="color:#f87171;">${fmtLoan(Math.max(0, dExpected - dPaid))}</strong></div>
+    </div>
+  `;
+
+  const mPct = mPrin > 0 ? Math.min(100, (mIntPaid / mPrin) * 100) : 0;
+  document.getElementById('ldash-monthly-summary').innerHTML = `
+    ${renderLoanRing(mPct, '#F59E0B', 80, 7)}
+    <div style="flex:1; font-size:13px; display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">အရင်းလက်ကျန်:</span><strong style="color:#fbbf24;">${fmtLoan(mPrin)}</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">အတိုးရပြီး:</span><strong style="color:#38bdf8;">${fmtLoan(mIntPaid)}</strong></div>
+    </div>
+  `;
+
+  const todayList = document.getElementById('ldash-today-list');
+  if (loanAppData.dailyLoans.length === 0) {
+    todayList.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:13px; color:var(--text-light);">စာရင်းမရှိသေးပါ</div>`;
+  } else {
+    todayList.innerHTML = loanAppData.dailyLoans.map(l => {
+      const isPaidToday = (l.paidDates || []).includes(today);
+      const paidCount = (l.paidDates || []).length;
+      return `
+        <div style="padding:12px; border-radius:12px; background:#0B1120; border:1px solid ${isPaidToday ? 'rgba(16,185,129,0.6)' : '#1E293B'}; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div style="font-weight:bold; font-size:13px; color:#fff;">${l.name}</div>
+            <div style="font-size:11px; color:#fbbf24;">${fmtLoan(l.dailyAmount)} <span style="color:var(--text-light);">(${paidCount}/${l.totalDays} ရက်)</span></div>
+          </div>
+          <button onclick="window.toggleLoanDailyCheck('${l.id}', '${today}')" class="btn btn-sm ${isPaidToday ? 'btn-success' : ''}" style="${!isPaidToday ? 'border-color:rgba(16,185,129,0.4); color:#34d399;' : ''}">
+            ${isPaidToday ? 'သွင်းပြီး ✅' : 'ယနေ့သွင်းမည်'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+};
+
+window.openDailyLoanModal = () => {
+  document.getElementById('form-ldaily').reset();
+  document.getElementById('ld-start-date').value = getLoanTodayStr();
+  document.getElementById('ld-rate').value = 20;
+  document.getElementById('ld-days').value = 30;
+  updateLoanDailyPreviewUI(0, 0, 0);
+  document.getElementById('modal-ldaily').classList.add('active');
+};
+
+window.calcDailyFromRate = () => {
+  const principal = Number(document.getElementById('ld-principal').value) || 0;
+  const rate = Number(document.getElementById('ld-rate').value) || 0;
+  const days = Number(document.getElementById('ld-days').value) || 1;
+
+  const totalInterest = Math.round((principal * rate) / 100);
+  const totalPayable = principal + totalInterest;
+  const dailyAmt = days > 0 ? Math.round(totalPayable / days) : 0;
+
+  document.getElementById('ld-daily-amt').value = dailyAmt > 0 ? dailyAmt : '';
+  updateLoanDailyPreviewUI(principal, totalInterest, totalPayable);
+};
+
+window.calcDailyFromManualAmt = () => {
+  const principal = Number(document.getElementById('ld-principal').value) || 0;
+  const days = Number(document.getElementById('ld-days').value) || 1;
+  const dailyAmt = Number(document.getElementById('ld-daily-amt').value) || 0;
+
+  const totalPayable = dailyAmt * days;
+  const totalInterest = Math.max(0, totalPayable - principal);
+  const effectiveRate = principal > 0 ? ((totalInterest / principal) * 100).toFixed(1) : 0;
+
+  document.getElementById('ld-rate').value = effectiveRate;
+  updateLoanDailyPreviewUI(principal, totalInterest, totalPayable);
+};
+
+function updateLoanDailyPreviewUI(prin, interest, total) {
+  document.getElementById('lprev-d-prin').textContent = prin.toLocaleString('en-US');
+  document.getElementById('lprev-d-int').textContent = interest.toLocaleString('en-US');
+  document.getElementById('lprev-d-total').textContent = total.toLocaleString('en-US');
+}
+
+window.saveDailyLoan = (e) => {
+  e.preventDefault();
+  const principal = Number(document.getElementById('ld-principal').value);
+  const days = Number(document.getElementById('ld-days').value);
+  const dailyAmount = Number(document.getElementById('ld-daily-amt').value);
+  const totalPayable = dailyAmount * days;
+  const totalInterest = Math.max(0, totalPayable - principal);
+  const rate = Number(document.getElementById('ld-rate').value) || 0;
+
+  const loan = {
+    id: 'D-' + Date.now(),
+    name: document.getElementById('ld-name').value.trim(),
+    phone: document.getElementById('ld-phone').value.trim() || '-',
+    principal,
+    rate,
+    totalInterest,
+    totalPayable,
+    dailyAmount,
+    totalDays: days,
+    startDate: document.getElementById('ld-start-date').value,
+    paidDates: []
+  };
+
+  loanAppData.dailyLoans.unshift(loan);
+  selectedLoanCalId = loan.id;
+  saveLoanData();
+  window.closeModal('modal-ldaily');
+  window.renderLoanDaily();
+  window.renderLoanDashboard();
+  window.toast('✅ နေ့ပြန်တိုး သိမ်းပြီးပါပြီ');
+};
+
+window.toggleLoanDailyCheck = (loanId, dateStr) => {
+  const loan = loanAppData.dailyLoans.find(l => l.id === loanId);
+  if (!loan) return;
+  if (!Array.isArray(loan.paidDates)) loan.paidDates = [];
+
+  const idx = loan.paidDates.indexOf(dateStr);
+  if (idx > -1) {
+    loan.paidDates.splice(idx, 1);
+    window.toast(`⚠️ ${dateStr} အမှန်ခြစ် ဖြုတ်ပြီး`);
+  } else {
+    loan.paidDates.push(dateStr);
+    loan.paidDates.sort();
+    window.toast(`✅ ${dateStr} သွင်းပြီး`);
+  }
+
+  saveLoanData();
+  window.renderLoanDaily();
+  window.renderLoanDashboard();
+  if (document.getElementById('lview-calendar').classList.contains('active')) {
+    window.renderLoanMainCalendarTab();
+  }
+};
+
+window.openLoanBorrowerCalendar = (loanId) => {
+  selectedLoanCalId = loanId;
+  window.switchLoanSubTab('calendar');
+};
+
+window.renderLoanDaily = () => {
+  const q = (document.getElementById('ldaily-search')?.value || '').toLowerCase().trim();
+  const grid = document.getElementById('ldaily-grid');
+  const today = getLoanTodayStr();
+  const list = loanAppData.dailyLoans.filter(l => l.name.toLowerCase().includes(q));
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="loan-card" style="grid-column:1/-1; text-align:center; padding:32px;">
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:12px;">နေ့ပြန်တိုး စာရင်းမရှိသေးပါ</p>
+      <button onclick="window.openDailyLoanModal()" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> အသစ်ထည့်မည်</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(l => {
+    const paidCount = (l.paidDates || []).length;
+    const paidAmt = Math.min(l.totalPayable, paidCount * l.dailyAmount);
+    const remAmt = Math.max(0, l.totalPayable - paidAmt);
+    const pct = l.totalPayable > 0 ? (paidAmt / l.totalPayable) * 100 : 0;
+    const isPaidToday = (l.paidDates || []).includes(today);
+
+    return `
+      <div class="loan-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+          <div>
+            <div style="font-weight:bold; font-size:15px; color:#fff;">${l.name}</div>
+            <div style="font-size:11px; color:var(--text-light);">${l.phone} • စရက်: ${l.startDate}</div>
+          </div>
+          <button onclick="window.confirmLoanDelete('daily', '${l.id}', '${l.name.replace(/'/g, "\\'")}')" style="background:none; border:none; color:#94a3b8; cursor:pointer; padding:4px;"><i class="fas fa-trash"></i></button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px;">
+          ${renderLoanRing(pct, '#10B981', 76, 7)}
+          <div style="flex:1; font-size:12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">အရင်း:</span><span style="color:#fff;">${fmtLoan(l.principal)}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">နေ့စဉ်သွင်းငွေ:</span><strong style="color:#34d399;">${fmtLoan(l.dailyAmount)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">သွင်းပြီး:</span><span style="color:#fbbf24;">${paidCount}/${l.totalDays} ရက်</span></div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #1E293B; padding-top:4px;"><span style="color:var(--text-light);">လက်ကျန်:</span><strong style="color:#f87171;">${fmtLoan(remAmt)}</strong></div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button onclick="window.toggleLoanDailyCheck('${l.id}', '${today}')" class="btn btn-sm ${isPaidToday ? 'btn-success' : ''}" style="${!isPaidToday ? 'border-color:rgba(16,185,129,0.4); color:#34d399;' : ''}">
+            ${isPaidToday ? 'သွင်းပြီး ✅' : 'ယနေ့သွင်းမည်'}
+          </button>
+          <button onclick="window.openLoanBorrowerCalendar('${l.id}')" class="btn btn-sm" style="border-color:rgba(245,158,11,0.4); color:#fbbf24;">
+            <i class="fas fa-calendar-check"></i> ပြက္ခဒိန်
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.renderLoanMainCalendarTab = () => {
+  const select = document.getElementById('lcal-borrower-select');
+  const container = document.getElementById('lmain-calendar-container');
+
+  if (loanAppData.dailyLoans.length === 0) {
+    select.innerHTML = `<option value="">-- စာရင်းမရှိသေးပါ --</option>`;
+    container.innerHTML = `<div style="text-align:center; padding:34px;">
+      <i class="fas fa-calendar-xmark" style="font-size:30px; color:#475569; margin-bottom:10px;"></i>
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:12px;">နေ့ပြန်တိုး စာရင်းမရှိသေးပါ</p>
+      <button onclick="window.openDailyLoanModal()" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> နေ့ပြန်တိုးသစ်ထည့်မည်</button>
+    </div>`;
+    return;
+  }
+
+  if (!selectedLoanCalId || !loanAppData.dailyLoans.some(l => l.id === selectedLoanCalId)) {
+    selectedLoanCalId = loanAppData.dailyLoans[0].id;
+  }
+
+  select.innerHTML = loanAppData.dailyLoans.map(l =>
+    `<option value="${l.id}" ${l.id === selectedLoanCalId ? 'selected' : ''}>${l.name} (${fmtLoan(l.dailyAmount)}/ရက်)</option>`
+  ).join('');
+
+  const loan = loanAppData.dailyLoans.find(l => l.id === selectedLoanCalId);
+  const year = loanCalMonthDate.getFullYear();
+  const month = loanCalMonthDate.getMonth();
+  const mmMonths = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = getLoanTodayStr();
+  const startObj = new Date(loan.startDate + 'T00:00:00');
+  const endObj = new Date(startObj);
+  endObj.setDate(endObj.getDate() + Number(loan.totalDays) - 1);
+
+  const paidCount = (loan.paidDates || []).length;
+  const paidTotal = Math.min(loan.totalPayable, paidCount * loan.dailyAmount);
+
+  let gridHTML = '';
+  for (let i = 0; i < firstDay; i++) {
+    gridHTML += `<div style="height:52px; border-radius:10px; background:rgba(11,17,32,0.4);"></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dObj = new Date(dateStr + 'T00:00:00');
+    const isPaid = (loan.paidDates || []).includes(dateStr);
+    const isToday = dateStr === todayStr;
+    const inRange = dObj >= startObj && dObj <= endObj;
+
+    let cls = 'cal-cell';
+    if (isPaid) cls += ' paid';
+    else if (inRange) cls += ' in-range';
+
+    gridHTML += `
+      <button type="button" onclick="window.toggleLoanDailyCheck('${loan.id}', '${dateStr}')" class="${cls}">
+        <span style="font-family:monospace; font-weight:bold; font-size:13px; ${isToday ? 'text-decoration:underline; text-decoration-color:#fbbf24;' : ''}">${d}</span>
+        <span style="font-size:11px; margin-top:2px; line-height:1;">${isPaid ? '✅' : (isToday ? '<span style="font-size:9px; color:#fbbf24;">ယနေ့</span>' : '<span style="color:#334155;">•</span>')}</span>
+      </button>
+    `;
+  }
+
+  container.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid #1E293B;">
+      <div>
+        <div style="font-weight:bold; font-size:15px; color:#fff;">${loan.name}</div>
+        <div style="font-size:12px; color:var(--text-light); margin-top:2px;">
+          သွင်းပြီး: <strong style="color:#34d399;">${paidCount}/${loan.totalDays} ရက်</strong> (${fmtLoan(paidTotal)}) • လက်ကျန်: <strong style="color:#f87171;">${fmtLoan(Math.max(0, loan.totalPayable - paidTotal))}</strong>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button onclick="window.shiftLoanCalendarMonth(-1)" class="btn btn-sm" style="color:#fbbf24;"><i class="fas fa-chevron-left"></i></button>
+        <span style="font-size:13px; font-weight:bold; color:#fbbf24; min-width:115px; text-align:center;">${year}၊ ${mmMonths[month]}</span>
+        <button onclick="window.shiftLoanCalendarMonth(1)" class="btn btn-sm" style="color:#fbbf24;"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="cal-grid-7" style="text-align:center; font-size:11px; font-weight:bold; color:var(--text-light); margin-bottom:8px;">
+      <div style="color:#f87171;">တနင်္ဂနွေ</div>
+      <div>တနင်္လာ</div>
+      <div>အင်္ဂါ</div>
+      <div>ဗုဒ္ဓဟူး</div>
+      <div>ကြာသပတေး</div>
+      <div>သောကြာ</div>
+      <div style="color:#fbbf24;">စနေ</div>
+    </div>
+
+    <div class="cal-grid-7">${gridHTML}</div>
+
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-light); padding-top:12px; margin-top:12px; border-top:1px solid #1E293B; flex-wrap:wrap; gap:6px;">
+      <span>✅ သွင်းပြီး • ရက်စွဲနှိပ်၍ အမှန်ခြစ် အဖွင့်/အပိတ် လုပ်နိုင်သည်</span>
+      <span>စရက်: ${loan.startDate}</span>
+    </div>
+  `;
+};
+
+window.onSelectLoanCalendarBorrower = () => {
+  selectedLoanCalId = document.getElementById('lcal-borrower-select').value;
+  window.renderLoanMainCalendarTab();
+};
+
+window.shiftLoanCalendarMonth = (delta) => {
+  loanCalMonthDate.setMonth(loanCalMonthDate.getMonth() + delta);
+  window.renderLoanMainCalendarTab();
+};
+
+window.autoCheckTodayInLoanCalendar = () => {
+  if (!selectedLoanCalId) return;
+  const today = getLoanTodayStr();
+  const loan = loanAppData.dailyLoans.find(l => l.id === selectedLoanCalId);
+  if (!loan) return;
+  if (!loan.paidDates.includes(today)) {
+    window.toggleLoanDailyCheck(selectedLoanCalId, today);
+  } else {
+    window.toast('✅ ယနေ့ အမှန်ခြစ်ပြီးသား ဖြစ်ပါသည်');
+  }
+};
+
+window.openMonthlyLoanModal = () => {
+  document.getElementById('form-lmonthly').reset();
+  document.getElementById('lm-start-date').value = getLoanTodayStr();
+  document.getElementById('lm-rate').value = 10;
+  document.getElementById('modal-lmonthly').classList.add('active');
+};
+
+window.calcMonthlyPreview = () => {
+  const p = Number(document.getElementById('lm-principal').value) || 0;
+  const r = Number(document.getElementById('lm-rate').value) || 0;
+  const intAmt = Math.round((p * r) / 100);
+  document.getElementById('lm-monthly-int').value = intAmt > 0 ? intAmt : '';
+};
+
+window.saveMonthlyLoan = (e) => {
+  e.preventDefault();
+  const principal = Number(document.getElementById('lm-principal').value);
+  const rate = Number(document.getElementById('lm-rate').value) || 0;
+  const monthlyInterest = Number(document.getElementById('lm-monthly-int').value);
+
+  loanAppData.monthlyLoans.unshift({
+    id: 'M-' + Date.now(),
+    name: document.getElementById('lm-name').value.trim(),
+    phone: document.getElementById('lm-phone').value.trim() || '-',
+    principal,
+    remainingPrincipal: principal,
+    rate,
+    monthlyInterest,
+    startDate: document.getElementById('lm-start-date').value,
+    note: document.getElementById('lm-note').value.trim() || '-',
+    payments: []
+  });
+
+  saveLoanData();
+  window.closeModal('modal-lmonthly');
+  window.renderLoanMonthly();
+  window.renderLoanDashboard();
+  window.toast('✅ လတိုး သိမ်းပြီးပါပြီ');
+};
+
+window.renderLoanMonthly = () => {
+  const q = (document.getElementById('lmonthly-search')?.value || '').toLowerCase().trim();
+  const grid = document.getElementById('lmonthly-grid');
+  const list = loanAppData.monthlyLoans.filter(m => m.name.toLowerCase().includes(q));
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="loan-card" style="grid-column:1/-1; text-align:center; padding:32px;">
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:12px;">လတိုး စာရင်းမရှိသေးပါ</p>
+      <button onclick="window.openMonthlyLoanModal()" class="btn btn-warning btn-sm"><i class="fas fa-plus"></i> အသစ်ထည့်မည်</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(m => {
+    const intPaid = (m.payments || []).filter(p => p.type === 'interest').reduce((s, p) => s + Number(p.amount), 0);
+    const prinPaid = Math.max(0, m.principal - m.remainingPrincipal);
+    const pct = m.principal > 0 ? (prinPaid / m.principal) * 100 : 0;
+
+    return `
+      <div class="loan-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-weight:bold; font-size:15px; color:#fff;">${m.name}</span>
+              <span class="framed-tag-gold" style="font-size:10px; padding:2px 8px;">${m.rate}%</span>
+            </div>
+            <div style="font-size:11px; color:var(--text-light); margin-top:2px;">${m.phone} • စရက်: ${m.startDate}</div>
+          </div>
+          <button onclick="window.confirmLoanDelete('monthly', '${m.id}', '${m.name.replace(/'/g, "\\'")}')" style="background:none; border:none; color:#94a3b8; cursor:pointer; padding:4px;"><i class="fas fa-trash"></i></button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px;">
+          ${renderLoanRing(pct, '#F59E0B', 76, 7)}
+          <div style="flex:1; font-size:12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">အရင်းလက်ကျန်:</span><strong style="color:#fbbf24;">${fmtLoan(m.remainingPrincipal)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">တစ်လအတိုး:</span><strong style="color:#34d399;">${fmtLoan(m.monthlyInterest)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-light);">အတိုးရပြီး:</span><span style="color:#38bdf8;">${fmtLoan(intPaid)}</span></div>
+            <div style="font-size:11px; color:#64748b; border-top:1px solid #1E293B; padding-top:4px;">${m.note}</div>
+          </div>
+        </div>
+
+        <button onclick="window.openMonthlyPayModal('${m.id}')" class="btn btn-sm" style="width:100%; border-color:rgba(245,158,11,0.4); color:#fbbf24;">
+          အတိုးဆပ် / အရင်းဆပ် (${(m.payments || []).length})
+        </button>
+      </div>
+    `;
+  }).join('');
+};
+
+window.openMonthlyPayModal = (id) => {
+  activeLoanMonthlyId = id;
+  const loan = loanAppData.monthlyLoans.find(m => m.id === id);
+  if (!loan) return;
+
+  document.getElementById('lmp-name').textContent = loan.name;
+  document.getElementById('lmp-sub').textContent = `အရင်းလက်ကျန်: ${fmtLoan(loan.remainingPrincipal)} | တစ်လအတိုး: ${fmtLoan(loan.monthlyInterest)}`;
+  document.getElementById('lmp-date').value = getLoanTodayStr();
+  document.getElementById('lmp-note').value = '';
+  window.switchMonthlyPayMode('interest');
+  renderLoanMonthlyPayHistory(loan);
+  document.getElementById('modal-lmonthly-pay').classList.add('active');
+};
+
+window.switchMonthlyPayMode = (mode) => {
+  loanPayMode = mode;
+  const loan = loanAppData.monthlyLoans.find(m => m.id === activeLoanMonthlyId);
+  const bInt = document.getElementById('lbtn-mode-int');
+  const bPrin = document.getElementById('lbtn-mode-prin');
+  const lbl = document.getElementById('lmp-amt-label');
+  const inp = document.getElementById('lmp-amount');
+
+  if (mode === 'interest') {
+    bInt.className = 'btn btn-warning btn-sm';
+    bPrin.className = 'btn btn-sm';
+    bPrin.style.border = 'none';
+    lbl.textContent = 'အတိုး (ကျပ်)';
+    lbl.style.color = '#fbbf24';
+    inp.value = loan ? loan.monthlyInterest : '';
+  } else {
+    bPrin.className = 'btn btn-success btn-sm';
+    bInt.className = 'btn btn-sm';
+    bInt.style.border = 'none';
+    lbl.textContent = 'အရင်းဆပ်ငွေ (ကျပ်)';
+    lbl.style.color = '#34d399';
+    inp.value = loan ? loan.remainingPrincipal : '';
+  }
+};
+
+window.submitMonthlyPay = (e) => {
+  e.preventDefault();
+  const loan = loanAppData.monthlyLoans.find(m => m.id === activeLoanMonthlyId);
+  if (!loan) return;
+
+  const amt = Number(document.getElementById('lmp-amount').value);
+  const date = document.getElementById('lmp-date').value;
+  const note = document.getElementById('lmp-note').value.trim() || (loanPayMode === 'interest' ? 'အတိုးဆပ်' : 'အရင်းဆပ်');
+
+  loan.payments.unshift({ date, type: loanPayMode, amount: amt, note });
+
+  if (loanPayMode === 'principal') {
+    loan.remainingPrincipal = Math.max(0, Number(loan.remainingPrincipal) - amt);
+    loan.monthlyInterest = Math.round((loan.remainingPrincipal * Number(loan.rate)) / 100);
+  }
+
+  saveLoanData();
+  window.renderLoanMonthly();
+  window.renderLoanDashboard();
+  window.openMonthlyPayModal(loan.id);
+  window.toast(loanPayMode === 'interest' ? '✅ အတိုးမှတ်တမ်း သိမ်းပြီး' : '✅ အရင်းလျှော့ပြီး အတိုးပြန်တွက်ပြီးပါပြီ');
+};
+
+function renderLoanMonthlyPayHistory(loan) {
+  const box = document.getElementById('lmp-history');
+  if (!loan.payments || loan.payments.length === 0) {
+    box.innerHTML = `<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">မှတ်တမ်းမရှိသေးပါ</div>`;
+    return;
+  }
+  box.innerHTML = loan.payments.map(p => `
+    <div style="padding:8px 10px; border-radius:8px; background:#0B1120; border:1px solid #1E293B; display:flex; align-items:center; justify-content:space-between; font-size:12px;">
+      <div>
+        <strong style="color:${p.type === 'interest' ? '#fbbf24' : '#34d399'};">${p.type === 'interest' ? 'အတိုးဆပ်' : 'အရင်းဆပ်'}</strong>
+        <span style="color:#64748b; margin-left:6px;">${p.date}</span>
+        <div style="font-size:11px; color:#94a3b8;">${p.note}</div>
+      </div>
+      <strong style="color:#fff;">${fmtLoan(p.amount)}</strong>
+    </div>
+  `).join('');
+}
+
+window.confirmLoanDelete = (type, id, name) => {
+  document.getElementById('lconfirm-text').textContent = `"${name}" စာရင်းကို ဖျက်မည်လား?`;
+  document.getElementById('lconfirm-ok').onclick = () => {
+    if (type === 'daily') {
+      loanAppData.dailyLoans = loanAppData.dailyLoans.filter(l => l.id !== id);
+      window.renderLoanDaily();
+    } else {
+      loanAppData.monthlyLoans = loanAppData.monthlyLoans.filter(m => m.id !== id);
+      window.renderLoanMonthly();
+    }
+    saveLoanData();
+    window.renderLoanDashboard();
+    window.closeModal('modal-lconfirm');
+    window.toast('🗑️ ဖျက်ပြီးပါပြီ');
+  };
+  document.getElementById('modal-lconfirm').classList.add('active');
+};
+
+window.exportLoanExcelCSV = (scope) => {
+  const BOM = '\uFEFF';
+  let rows = [];
+
+  if (scope === 'daily' || scope === 'all') {
+    rows.push(['နေ့ပြန်တိုး စာရင်း']);
+    rows.push(['အမည်', 'ဖုန်း', 'စရက်', 'အရင်း', 'အတိုးနှုန်း(%)', 'စုစုပေါင်းအတိုး', 'စုစုပေါင်းပြန်ရငွေ', 'နေ့စဉ်သွင်းငွေ', 'နေ့ရက်ပေါင်း', 'သွင်းပြီးရက်', 'သွင်းပြီးငွေ', 'လက်ကျန်', 'အမှန်ခြစ်ရက်စွဲများ']);
+    loanAppData.dailyLoans.forEach(l => {
+      const paidDays = (l.paidDates || []).length;
+      const paidAmt = Math.min(l.totalPayable, paidDays * l.dailyAmount);
+      const rem = Math.max(0, l.totalPayable - paidAmt);
+      rows.push([
+        `"${l.name}"`, `"${l.phone}"`, l.startDate, l.principal, l.rate,
+        l.totalInterest, l.totalPayable, l.dailyAmount, l.totalDays,
+        paidDays, paidAmt, rem, `"${(l.paidDates || []).join(', ')}"`
+      ]);
+    });
+    rows.push([]);
+  }
+
+  if (scope === 'monthly' || scope === 'all') {
+    rows.push(['လတိုး စာရင်း']);
+    rows.push(['အမည်', 'ဖုန်း', 'စရက်', 'မူလအရင်း', 'အရင်းလက်ကျန်', 'လစဉ်အတိုးနှုန်း(%)', 'တစ်လအတိုး', 'အတိုးရပြီးပေါင်း', 'မှတ်ချက်']);
+    loanAppData.monthlyLoans.forEach(m => {
+      const intPaid = (m.payments || []).filter(p => p.type === 'interest').reduce((s, p) => s + Number(p.amount), 0);
+      rows.push([
+        `"${m.name}"`, `"${m.phone}"`, m.startDate, m.principal,
+        m.remainingPrincipal, m.rate, m.monthlyInterest, intPaid, `"${m.note || ''}"`
+      ]);
+    });
+  }
+
+  const blob = new Blob([BOM + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Loans_${scope}_${getLoanTodayStr()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  window.toast('📥 Excel ထုတ်ပြီးပါပြီ');
+};
+
+window.downloadLoanJSONBackup = () => {
+  const payload = { app: 'LoanTrackerClean', exportedAt: new Date().toISOString(), data: loanAppData };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `LoanBackup_${getLoanTodayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  window.toast('💾 Backup ဖိုင် သိမ်းပြီးပါပြီ');
+};
+
+window.copyLoanBackupCode = () => {
+  const code = JSON.stringify({ app: 'LoanTrackerClean', data: loanAppData });
+  const ta = document.createElement('textarea');
+  ta.value = code;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    window.toast('📋 Backup Code ကူးပြီးပါပြီ');
+  } catch (e) {
+    window.toast('❌ ကူးမရပါ');
+  }
+  document.body.removeChild(ta);
+};
+
+function applyLoanBackup(parsed) {
+  const incoming = parsed.data ? parsed.data : parsed;
+  if (!Array.isArray(incoming.dailyLoans) && !Array.isArray(incoming.monthlyLoans)) {
+    throw new Error('Invalid format');
+  }
+  const mode = document.querySelector('input[name="loanRestoreMode"]:checked')?.value || 'overwrite';
+  if (mode === 'overwrite') {
+    loanAppData = { dailyLoans: incoming.dailyLoans || [], monthlyLoans: incoming.monthlyLoans || [] };
+  } else {
+    const dIds = new Set(loanAppData.dailyLoans.map(x => x.id));
+    const mIds = new Set(loanAppData.monthlyLoans.map(x => x.id));
+    (incoming.dailyLoans || []).forEach(x => { if (!dIds.has(x.id)) loanAppData.dailyLoans.push(x); });
+    (incoming.monthlyLoans || []).forEach(x => { if (!mIds.has(x.id)) loanAppData.monthlyLoans.push(x); });
+  }
+  saveLoanData();
+  window.renderLoanDashboard();
+  window.renderLoanDaily();
+  window.renderLoanMonthly();
+  window.renderLoanMainCalendarTab();
+  window.toast('✅ Backup ပြန်သွင်းပြီးပါပြီ');
+}
+
+window.restoreLoanFromJSONFile = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try { applyLoanBackup(JSON.parse(ev.target.result)); }
+    catch (err) { window.toast('❌ Backup ဖိုင် မှားနေပါသည်'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+};
+
+window.restoreLoanFromCode = () => {
+  const val = document.getElementById('lrestore-code-input').value.trim();
+  if (!val) return window.toast('⚠️ Code ထည့်ပါ');
+  try {
+    applyLoanBackup(JSON.parse(val));
+    document.getElementById('lrestore-code-input').value = '';
+  } catch (err) {
+    window.toast('❌ Code မှားနေပါသည်');
+  }
+};
+
+// Start Sync, Loan Data & Auto Update
+initRealtimeSync();
+loadLoanData();
+window.renderLoanDashboard();
+startAdminAutoUpdate();
+if ("Notification" in window && Notification.permission === "granted") {
+  registerFCMToken();
+}
+</script>
+</body>
+</html>
