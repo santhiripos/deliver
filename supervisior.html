@@ -173,6 +173,11 @@ body {
 .prod-card { background: rgba(15, 23, 42, 0.7); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
 .prod-card img { width: 100%; height: 150px; object-fit: cover; background: #0f172a; }
 .prod-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+/* ===== DATA TABLE ===== */
+.data-table-wrap { overflow-x: auto; }
+table.crm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.crm-table th, table.crm-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+table.crm-table th { color: var(--text-light); font-size: 12px; background: rgba(0,0,0,0.25); }
 /* ===== CHAT LAYOUT ===== */
 .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; height: 540px; }
 .chat-users { background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 14px; overflow-y: auto; padding: 8px; }
@@ -253,8 +258,8 @@ body {
   <div class="lock-box">
     <div class="lock-icon"><i class="fas fa-crown"></i></div>
     <h2 style="font-size:20px; margin-bottom:6px;">ULTRA GOD PRO MAX</h2>
-    <p style="font-size:13px; color:var(--text-light); margin-bottom:18px;">My Order Admin Command Center</p>
-    <input type="password" id="pinInput" class="input" placeholder="Admin PIN ရိုက်ထည့်ပါ (Default: 1234)" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:14px;" onkeypress="if(event.key==='Enter')window.unlockAdmin()">
+    <p style="font-size:13px; color:var(--text-light); margin-bottom:18px;">My Order Admin & Staff Login</p>
+    <input type="password" id="pinInput" class="input" placeholder="Admin / Staff PIN ရိုက်ထည့်ပါ (Default: 1234)" style="text-align:center; font-size:16px; letter-spacing:3px; margin-bottom:14px;" onkeypress="if(event.key==='Enter')window.unlockAdmin()">
     <button class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;" onclick="window.unlockAdmin()"><i class="fas fa-unlock-alt"></i> ဝင်ရောက်မည်</button>
   </div>
 </div>
@@ -268,20 +273,22 @@ body {
       <div class="brand-logo"><i class="fas fa-bolt"></i></div>
       <div class="brand-info">
         <h2 id="sideShopName">My Order</h2>
-        <span>GOD PRO MAX ADMIN</span>
+        <span id="sideRoleBadge">GOD PRO MAX ADMIN</span>
       </div>
     </div>
 
     <nav class="nav-menu">
       <button class="nav-btn active" onclick="window.switchTab('dashboard', this)"><i class="fas fa-chart-pie"></i> Dashboard</button>
       <button class="nav-btn" onclick="window.switchTab('orders', this)"><i class="fas fa-shopping-bag"></i> အော်ဒါများ <span class="nav-badge" id="badgePending" style="display:none;">0</span></button>
+      <button class="nav-btn" onclick="window.switchTab('customers', this)"><i class="fas fa-users"></i> Customers (CRM)</button>
+      <button class="nav-btn" onclick="window.switchTab('riders', this)"><i class="fas fa-motorcycle"></i> Delivery Men</button>
       <button class="nav-btn" onclick="window.switchTab('products', this)"><i class="fas fa-boxes-stacked"></i> ကုန်ပစ္စည်းများ</button>
       <button class="nav-btn" onclick="window.switchTab('credits', this)"><i class="fas fa-hand-holding-usd"></i> အကြွေးစာရင်း <span class="nav-badge" id="badgeCredits" style="display:none; background:var(--purple);">0</span></button>
       <button class="nav-btn" onclick="window.switchTab('loanacc', this)"><i class="fas fa-coins" style="color:var(--accent);"></i> ချေးငွေစာရင်း (Loan Acc) <span class="nav-badge" id="badgeLoanAcc" style="display:none; background:var(--accent); color:#000;">0</span></button>
       <button class="nav-btn" onclick="window.switchTab('chats', this)"><i class="fas fa-comments"></i> Live Chat <span class="nav-badge" id="badgeChats" style="display:none; background:var(--primary);">0</span></button>
       <button class="nav-btn" onclick="window.switchTab('qa', this)"><i class="fas fa-question-circle"></i> Q&A / Reviews <span class="nav-badge" id="badgeQA" style="display:none; background:var(--accent); color:#000;">0</span></button>
       <button class="nav-btn" onclick="window.switchTab('contacts', this)"><i class="fas fa-envelope-open-text"></i> ဆက်သွယ်စာများ</button>
-      <button class="nav-btn" onclick="window.switchTab('settings', this)"><i class="fas fa-sliders"></i> ဆိုင် Settings & Broadcast</button>
+      <button class="nav-btn" id="navSettingsBtn" onclick="window.switchTab('settings', this)"><i class="fas fa-sliders"></i> ဆိုင် Settings & Broadcast</button>
     </nav>
 
     <div style="padding-top:12px; border-top:1px solid var(--border); display:flex; gap:8px;">
@@ -297,7 +304,7 @@ body {
         <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
         <div>
           <strong style="font-size:16px;" id="pageHeading">Dashboard Overview</strong>
-          <div style="font-size:11px; color:var(--text-light);" id="liveClock">--:--:--</div>
+          <div style="font-size:11px; color:var(--text-light);" id="liveClock">--:--:-- • Role: <span id="activeRoleLabel">Owner</span></div>
         </div>
       </div>
 
@@ -313,6 +320,26 @@ body {
 
     <!-- ============ 1. DASHBOARD TAB ============ -->
     <section id="tab-dashboard" class="tab-section active">
+      <div class="panel" style="padding:14px 18px; margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;">
+            <div>
+              <label style="display:block; font-size:11px; color:var(--text-light); margin-bottom:4px;">From Date (စတင်ရက်)</label>
+              <input type="date" id="dashDateFrom" class="input" style="padding:8px 12px; font-size:13px;" onchange="window.updateDashboard()">
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; color:var(--text-light); margin-bottom:4px;">To Date (ပြီးဆုံးရက်)</label>
+              <input type="date" id="dashDateTo" class="input" style="padding:8px 12px; font-size:13px;" onchange="window.updateDashboard()">
+            </div>
+            <button class="btn btn-sm" onclick="window.resetDashboardDateFilter()"><i class="fas fa-rotate-left"></i> အားလုံးပြန်ကြည့်</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="dashRangeBadge" class="badge" style="background:rgba(14,165,233,0.15); color:#38bdf8; padding:6px 12px;">ရက်စွဲအားလုံး</span>
+            <button class="btn btn-primary btn-sm" onclick="window.exportOrdersCSV()"><i class="fas fa-file-csv"></i> ရွေးချယ်ရက်စွဲ CSV ထုတ်ရန်</button>
+          </div>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-top">
@@ -387,6 +414,48 @@ body {
         </div>
 
         <div id="ordersContainer"></div>
+      </div>
+    </section>
+
+    <!-- ============ 2B. CUSTOMERS CRM TAB ============ -->
+    <section id="tab-customers" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-users"></i> Customer Management (CRM) (<span id="crmCountLabel">0</span>)</div>
+          <input type="text" id="crmSearch" class="input" placeholder="Customer အမည် / ဖုန်း ရှာရန်..." style="max-width:260px;" oninput="window.renderCustomersCRM()">
+        </div>
+        <div class="data-table-wrap">
+          <table class="crm-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>ဖုန်းနံပါတ်</th>
+                <th>လိပ်စာ</th>
+                <th>Order အကြိမ်</th>
+                <th>စုစုပေါင်းဝယ်ယူမှု</th>
+                <th>ကျန်ရှိအကြွေး</th>
+                <th>နောက်ဆုံးရက်</th>
+              </tr>
+            </thead>
+            <tbody id="crmTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2C. DELIVERY MEN (RIDERS) TAB ============ -->
+    <section id="tab-riders" class="tab-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-motorcycle"></i> Delivery သမားများ စီမံခန့်ခွဲမှု (Rider Management)</div>
+        </div>
+        <form onsubmit="window.addRider(event)" class="form-grid" style="margin-bottom:18px; align-items:end;">
+          <div class="form-group" style="margin-bottom:0;"><label>Rider အမည် *</label><input type="text" id="riderNameInput" class="input" placeholder="ဥပမာ - ကိုမင်းမင်း" required></div>
+          <div class="form-group" style="margin-bottom:0;"><label>ဖုန်းနံပါတ် *</label><input type="text" id="riderPhoneInput" class="input" placeholder="09..." required></div>
+          <div class="form-group" style="margin-bottom:0;"><label>ယာဉ် / မှတ်ချက်</label><input type="text" id="riderVehicleInput" class="input" placeholder="ဆိုင်ကယ် / ကား"></div>
+          <div><button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-plus"></i> Rider ထည့်မည်</button></div>
+        </form>
+        <div id="ridersListContainer"></div>
       </div>
     </section>
 
@@ -620,14 +689,40 @@ body {
     <section id="tab-settings" class="tab-section">
       <div class="panel" style="border-color:var(--accent);">
         <div class="panel-header">
-          <div class="panel-title"><i class="fas fa-bell" style="color:var(--accent);"></i> Order Alert & ဖုန်းပိတ်ထားချိန် Push စနစ်</div>
+          <div class="panel-title"><i class="fas fa-bell" style="color:var(--accent);"></i> Order Alert & ဖုန်း Screen ပိတ်ချိန် SMS လို Push စနစ်</div>
           <button class="btn btn-warning btn-sm" onclick="window.enableAlertSystem(true)"><i class="fas fa-check-circle"></i> Notification & Token မှတ်မည်</button>
         </div>
         <p style="font-size:12px; color:var(--text-light); margin-bottom:8px;">
           1) ဖုန်း Screen ပွင့်နေချိန် Order အသစ်တက်တိုင်း Alarm အသံ၊ Toast နှင့် Notification ပေါ်ပါမည်။<br>
-          2) ဖုန်း Screen လုံးဝပိတ်ထားချိန်မှာပါ Notification တက်စေရန် <code>firebase-messaging-sw.js</code> နှင့် Cloud Function (<code>notifyAdminOnNewOrder</code>) ကို deploy လုပ်ပြီး Android APK တွင် Battery Optimization ကို Unrestricted ထားပါ။
+          2) အင်တာနက်ဖွင့်ထားပြီး ဖုန်း Screen ပိတ်ထားချိန်မှာပါ SMS လို အသံနှင့်တကွ Notification ပေါ်စေရန် <code>firebase-messaging-sw.js</code> နှင့် Cloud Function (<code>notifyAdminOnNewOrder</code>, <code>notifyCustomerOnOrderApproved</code>) ကို deploy လုပ်ပါ၊ Android ဖုန်းတွင် App Notification Sound (Default/Custom Ringtone) ဖွင့်ထားပြီး Battery Optimization ကို <strong>Unrestricted</strong> ထားပါ။
         </p>
+        <div class="form-group" style="margin-top:10px;">
+          <label>Custom Alarm Sound URL (MP3 / WAV / Firebase Storage Link - ว่างထားပါက Built-in Siren သုံးမည်)</label>
+          <input type="text" id="setAlarmSoundUrl" class="input" placeholder="https://firebasestorage.googleapis.com/.../alarm.mp3">
+        </div>
         <div id="fcmTokenStatus" style="font-size:11px; color:#38bdf8; word-break:break-all;"></div>
+      </div>
+
+      <div class="panel" style="border-color:var(--purple);">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-user-shield" style="color:#d8b4fe;"></i> Multi-Admin / Staff အကောင့်များ (Role-Based Access)</div>
+        </div>
+        <p style="font-size:12px; color:var(--text-light); margin-bottom:10px;">
+          <code>owner</code> (သို့မဟုတ် <code>admin</code>) သည် Settings ပြင်ခြင်း၊ ဖျက်ခြင်း အားလုံးလုပ်နိုင်ပြီး <code>staff</code> သည် Order ကြည့်/Approve/Shipping၊ Chat၊ Rider၊ Customer ကြည့်နိုင်သော်လည်း Settings ပြင်ခြင်းနှင့် ဖျက်ခြင်း/အကြွေးရှင်းခြင်းများ ပိတ်ထားပါမည်။
+        </p>
+        <div class="form-grid" style="align-items:end; margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;"><label>ဝန်ထမ်း/Admin အမည်</label><input type="text" id="staffNameInput" class="input" placeholder="ဥပမာ - ဝန်ထမ်း ၁"></div>
+          <div class="form-group" style="margin-bottom:0;"><label>PIN နံပါတ်</label><input type="text" id="staffPinInput" class="input" placeholder="ဥပမာ - 5678"></div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Role</label>
+            <select id="staffRoleInput" class="input">
+              <option value="staff">Staff (Order & Delivery Only)</option>
+              <option value="admin">Admin (Full Access)</option>
+            </select>
+          </div>
+          <div><button type="button" class="btn btn-primary" style="width:100%;" onclick="window.addStaffAccount()"><i class="fas fa-user-plus"></i> Account ထည့်</button></div>
+        </div>
+        <div id="staffAccountsList"></div>
       </div>
 
       <div class="panel" style="border-color:var(--primary);">
@@ -664,7 +759,7 @@ body {
           <div class="form-group"><label>အနည်းဆုံး အော်ဒါပမာဏ (Ks)</label><input type="number" id="setMinOrder" class="input"></div>
           <div class="form-group"><label>ဆိုင်ဖွင့်ချိန် (နာရီ 0-23)</label><input type="number" id="setOpenHour" class="input" min="0" max="23"></div>
           <div class="form-group"><label>ဆိုင်ပိတ်ချိန် (နာရီ 1-24)</label><input type="number" id="setCloseHour" class="input" min="1" max="24"></div>
-          <div class="form-group"><label>Admin PIN အသစ်ပြောင်းရန်</label><input type="text" id="setAdminPin" class="input" placeholder="1234"></div>
+          <div class="form-group"><label>Owner PIN အသစ်ပြောင်းရန်</label><input type="text" id="setAdminPin" class="input" placeholder="1234"></div>
         </div>
 
         <div class="form-group"><label>ဆိုင်လိပ်စာ</label><textarea id="setAddress" rows="2"></textarea></div>
@@ -724,7 +819,7 @@ body {
       </div>
       <div class="form-group"><label>အမျိုးအစား (Category) *</label><input type="text" id="pCat" class="input" placeholder="ဥပမာ - အစားအသောက်၊ အဝတ်အထည်" required></div>
       <div class="form-group">
-        <label>ပစ္စည်းပုံ (URL သို့မဟုတ် ဖုန်းထဲမှ ရွေးတင်ရန်)</label>
+        <label>ပစ္စည်းပုံ (Auto Compressed ပြီး ImgBB သို့တင်မည်)</label>
         <input type="text" id="pImg" class="input" placeholder="https://..." style="margin-bottom:8px;">
         <input type="file" id="pImgFile" accept="image/*" onchange="window.uploadProductImg(event)" style="font-size:12px;">
         <div id="pImgPreview" style="margin-top:8px;"></div>
@@ -888,7 +983,6 @@ const firebaseConfig = {
   appId: "1:304096237962:web:dd4165c956342a21f1d073"
 };
 const IMGBB_API_KEY = "a2b9e9524c46010c74f5aba813ca9f35";
-// Optional: Firebase Console -> Project settings -> Cloud Messaging -> Web Push certificates (VAPID key)
 const VAPID_PUBLIC_KEY = "";
 
 const app = initializeApp(firebaseConfig);
@@ -903,6 +997,7 @@ try {
 // ============ STATE ============
 let allOrders = [];
 let allProducts = [];
+let allRiders = [];
 let allChats = [];
 let allQA = [];
 let allReviews = [];
@@ -912,12 +1007,30 @@ let activeChatPhone = '';
 let salesChartInstance = null;
 let adminMapInstance = null;
 let shopConfig = {};
+let activeSessionRole = 'owner'; // 'owner' | 'admin' | 'staff'
+let activeSessionUser = 'Owner';
 let ordersSnapshotInitialized = false;
 const seenOrderIds = new Set();
+
+function canManageSettingsOrDelete() {
+  return activeSessionRole === 'owner' || activeSessionRole === 'admin';
+}
+
+function applyRolePermissionsUI() {
+  const isFull = canManageSettingsOrDelete();
+  const roleLabel = activeSessionRole === 'staff' ? `Staff (${activeSessionUser})` : `${activeSessionUser} (${activeSessionRole})`;
+  const el = document.getElementById('activeRoleLabel');
+  if (el) el.innerText = roleLabel;
+  const sideBadge = document.getElementById('sideRoleBadge');
+  if (sideBadge) sideBadge.innerText = activeSessionRole === 'staff' ? 'STAFF ACCESS' : 'GOD PRO MAX ADMIN';
+  const navSet = document.getElementById('navSettingsBtn');
+  if (navSet) navSet.style.display = isFull ? 'flex' : 'none';
+}
 
 // ============ LOUD ORDER ALARM & NOTIFICATION ============
 let alarmAudioCtx = null;
 let alarmLoopTimer = null;
+let customAudioPlayer = null;
 
 function unlockAudioContext() {
   try {
@@ -932,6 +1045,22 @@ function unlockAudioContext() {
 }
 
 function playSingleSirenBurst() {
+  const customUrl = (shopConfig.alarmSoundUrl || document.getElementById('setAlarmSoundUrl')?.value || '').trim();
+  if (customUrl) {
+    try {
+      if (!customAudioPlayer || customAudioPlayer.src !== customUrl) {
+        customAudioPlayer = new Audio(customUrl);
+        customAudioPlayer.volume = 1.0;
+      }
+      customAudioPlayer.currentTime = 0;
+      customAudioPlayer.play().catch(() => playSynthSiren());
+      return;
+    } catch (e) {}
+  }
+  playSynthSiren();
+}
+
+function playSynthSiren() {
   try {
     unlockAudioContext();
     if (!alarmAudioCtx) return;
@@ -959,6 +1088,9 @@ window.stopOrderAlarm = (showMsg = false) => {
     clearInterval(alarmLoopTimer);
     alarmLoopTimer = null;
   }
+  if (customAudioPlayer) {
+    try { customAudioPlayer.pause(); customAudioPlayer.currentTime = 0; } catch (e) {}
+  }
   const banner = document.getElementById('orderAlarmBanner');
   if (banner) banner.style.display = 'none';
   if (showMsg) window.toast('🔇 Alarm အသံ ရပ်လိုက်ပါပြီ');
@@ -978,18 +1110,20 @@ function triggerNewOrderAlert(order) {
   window.toast(`🛒 Order အသစ်တက်လာပါပြီ! ${summary}`);
 
   if (navigator.vibrate) {
-    navigator.vibrate([600, 200, 600, 200, 600]);
+    navigator.vibrate([700, 200, 700, 200, 700]);
   }
 
   playSingleSirenBurst();
   if (alarmLoopTimer) clearInterval(alarmLoopTimer);
-  alarmLoopTimer = setInterval(playSingleSirenBurst, 1200);
+  const intervalMs = (shopConfig.alarmSoundUrl || '').trim() ? 3500 : 1200;
+  alarmLoopTimer = setInterval(playSingleSirenBurst, intervalMs);
   setTimeout(() => window.stopOrderAlarm(false), 30000);
 
   if ("Notification" in window && Notification.permission === "granted") {
     try {
       new Notification(`🛒 Order အသစ်: ${customerName} (${totalText})`, {
         body: `ဖုန်း: ${phone} | Payment: ${order.payment || 'COD'}`,
+        vibrate: [500, 200, 500],
         requireInteraction: true
       });
     } catch (e) {}
@@ -1031,6 +1165,7 @@ async function registerFCMToken() {
     if (token) {
       await setDoc(doc(db, "admin_devices", token.slice(-24)), {
         token,
+        role: activeSessionRole,
         updatedAt: new Date().toISOString(),
         userAgent: navigator.userAgent
       }, { merge: true });
@@ -1071,7 +1206,7 @@ window.toast = (msg) => {
 };
 
 setInterval(() => {
-  document.getElementById('liveClock').innerText = new Date().toLocaleString('en-GB');
+  document.getElementById('liveClock').innerHTML = `${new Date().toLocaleString('en-GB')} • Role: <span id="activeRoleLabel">${activeSessionRole === 'staff' ? `Staff (${activeSessionUser})` : `${activeSessionUser} (${activeSessionRole})`}</span>`;
 }, 1000);
 
 // ============ AUTO UPDATE WATCHER (ADMIN) ============
@@ -1132,33 +1267,107 @@ function startAdminAutoUpdate() {
   });
 }
 
-// ============ PIN LOCK ============
+// ============ PIN LOCK & MULTI-ADMIN ROLE ============
 function checkLock() {
   if (sessionStorage.getItem('myorder_admin_unlocked') === '1') {
+    activeSessionRole = sessionStorage.getItem('myorder_session_role') || 'owner';
+    activeSessionUser = sessionStorage.getItem('myorder_session_user') || 'Owner';
     document.getElementById('adminLock').style.display = 'none';
+    applyRolePermissionsUI();
   }
 }
+
 window.unlockAdmin = () => {
   unlockAudioContext();
-  const savedPin = localStorage.getItem('myorder_admin_pin') || shopConfig.adminPin || '1234';
+  const ownerPin = String(localStorage.getItem('myorder_admin_pin') || shopConfig.adminPin || '1234').trim();
   const input = document.getElementById('pinInput').value.trim();
-  if (input === String(savedPin)) {
-    sessionStorage.setItem('myorder_admin_unlocked', '1');
-    document.getElementById('adminLock').style.display = 'none';
-    window.enableAlertSystem(false);
-    window.toast('✅ Admin Command Center မှ ကြိုဆိုပါသည်');
+
+  if (input === ownerPin) {
+    activeSessionRole = 'owner';
+    activeSessionUser = shopConfig.ownerName || 'Owner';
   } else {
-    window.toast('❌ PIN မှားယွင်းနေပါသည်');
+    const staffList = Array.isArray(shopConfig.adminUsers) ? shopConfig.adminUsers : [];
+    const matched = staffList.find(u => String(u.pin).trim() === input);
+    if (!matched) {
+      window.toast('❌ PIN မှားယွင်းနေပါသည်');
+      return;
+    }
+    activeSessionRole = matched.role === 'admin' ? 'admin' : 'staff';
+    activeSessionUser = matched.name || 'Staff';
   }
+
+  sessionStorage.setItem('myorder_admin_unlocked', '1');
+  sessionStorage.setItem('myorder_session_role', activeSessionRole);
+  sessionStorage.setItem('myorder_session_user', activeSessionUser);
+  document.getElementById('adminLock').style.display = 'none';
+  applyRolePermissionsUI();
+  window.enableAlertSystem(false);
+  window.toast(`✅ ${activeSessionUser} (${activeSessionRole.toUpperCase()}) ဖြင့် ဝင်ရောက်ပြီးပါပြီ`);
 };
+
 window.lockAdmin = () => {
   sessionStorage.removeItem('myorder_admin_unlocked');
+  sessionStorage.removeItem('myorder_session_role');
+  sessionStorage.removeItem('myorder_session_user');
   location.reload();
 };
+
+window.addStaffAccount = async () => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff Account ထည့်ရန် Admin/Owner ဖြစ်ရပါမည်');
+  const name = document.getElementById('staffNameInput').value.trim();
+  const pin = document.getElementById('staffPinInput').value.trim();
+  const role = document.getElementById('staffRoleInput').value;
+  if (!name || !pin) return window.toast('အမည်နှင့် PIN ထည့်ပါ');
+
+  const currentUsers = Array.isArray(shopConfig.adminUsers) ? [...shopConfig.adminUsers] : [];
+  currentUsers.push({ id: 'U-' + Date.now(), name, pin, role });
+  shopConfig.adminUsers = currentUsers;
+  try {
+    await setDoc(doc(db, "settings", "config"), { adminUsers: currentUsers }, { merge: true });
+    document.getElementById('staffNameInput').value = '';
+    document.getElementById('staffPinInput').value = '';
+    renderStaffAccounts();
+    window.toast('✅ Staff Account ထည့်ပြီးပါပြီ');
+  } catch (e) {
+    window.toast('❌ Error: ' + e.message);
+  }
+};
+
+window.deleteStaffAccount = async (id) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ ခွင့်ပြုချက် မရှိပါ');
+  const nextUsers = (shopConfig.adminUsers || []).filter(u => u.id !== id);
+  shopConfig.adminUsers = nextUsers;
+  await setDoc(doc(db, "settings", "config"), { adminUsers: nextUsers }, { merge: true });
+  renderStaffAccounts();
+  window.toast('🗑️ Account ဖျက်ပြီးပါပြီ');
+};
+
+function renderStaffAccounts() {
+  const box = document.getElementById('staffAccountsList');
+  if (!box) return;
+  const users = Array.isArray(shopConfig.adminUsers) ? shopConfig.adminUsers : [];
+  if (users.length === 0) {
+    box.innerHTML = '<p style="font-size:12px; color:var(--text-light);">သီးသန့် Staff Account မရှိသေးပါ (Default Owner PIN သုံးနေပါသည်)</p>';
+    return;
+  }
+  box.innerHTML = users.map(u => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border-radius:10px; background:var(--glass); border:1px solid var(--border); margin-bottom:8px; font-size:13px;">
+      <div>
+        <strong>${u.name}</strong> • <span style="color:var(--primary); font-family:monospace;">PIN: ${u.pin}</span>
+        <span class="badge" style="margin-left:8px; background:rgba(168,85,247,0.2); color:#d8b4fe;">${u.role}</span>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="window.deleteStaffAccount('${u.id}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `).join('');
+}
+
 checkLock();
 
 // ============ NAVIGATION ============
 window.switchTab = (tab, btnEl) => {
+  if (tab === 'settings' && !canManageSettingsOrDelete()) {
+    return window.toast('⚠️ Staff အကောင့်ဖြင့် Settings ဝင်ခွင့်မရှိပါ');
+  }
   document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1168,6 +1377,8 @@ window.switchTab = (tab, btnEl) => {
   const titles = {
     dashboard: 'Dashboard Overview',
     orders: 'အော်ဒါ စီမံခန့်ခွဲမှု',
+    customers: 'Customer Management (CRM)',
+    riders: 'Delivery သမားများ စီမံခန့်ခွဲမှု',
     products: 'ကုန်ပစ္စည်း စီမံခန့်ခွဲမှု',
     credits: 'အကြွေးစာရင်း (Credit Ledger)',
     loanacc: 'ချေးငွေစာရင်းမှတ်စနစ် (Loan Acc)',
@@ -1178,6 +1389,8 @@ window.switchTab = (tab, btnEl) => {
   };
   document.getElementById('pageHeading').innerText = titles[tab] || 'Admin';
 
+  if (tab === 'customers') window.renderCustomersCRM();
+  if (tab === 'riders') window.renderRiders();
   if (tab === 'loanacc') {
     window.renderLoanDashboard();
     window.renderLoanDaily();
@@ -1207,8 +1420,9 @@ function initRealtimeSync() {
     }
     ordersSnapshotInitialized = true;
 
-    updateDashboard();
+    window.updateDashboard();
     window.renderOrders();
+    window.renderCustomersCRM();
     renderCredits();
   });
 
@@ -1216,8 +1430,15 @@ function initRealtimeSync() {
     allProducts = [];
     snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
     document.getElementById('prodCountLabel').innerText = allProducts.length;
-    updateDashboard();
+    window.updateDashboard();
     window.renderAdminProducts();
+  });
+
+  onSnapshot(collection(db, "riders"), (snap) => {
+    allRiders = [];
+    snap.forEach(d => allRiders.push({ id: d.id, ...d.data() }));
+    window.renderRiders();
+    window.renderOrders();
   });
 
   onSnapshot(collection(db, "chats"), (snap) => {
@@ -1249,42 +1470,89 @@ function initRealtimeSync() {
     if (ds.exists()) {
       shopConfig = ds.data();
       populateSettingsForm(shopConfig);
+      renderStaffAccounts();
+      applyRolePermissionsUI();
       if (shopConfig.shopName) document.getElementById('sideShopName').innerText = shopConfig.shopName;
     }
   });
 }
 
+// ============ DATE RANGE FILTER HELPER ============
+function parseOrderDateISO(o) {
+  if (o.createdAt) {
+    const dt = new Date(o.createdAt);
+    if (!isNaN(dt.getTime())) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+  }
+  if (o.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(o.dateStr)) {
+    const [dd, mm, yyyy] = o.dateStr.split('/');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  return '';
+}
+
+function getDateFilteredOrders() {
+  const fromVal = document.getElementById('dashDateFrom')?.value || '';
+  const toVal = document.getElementById('dashDateTo')?.value || '';
+  const badge = document.getElementById('dashRangeBadge');
+
+  if (!fromVal && !toVal) {
+    if (badge) badge.innerText = 'ရက်စွဲအားလုံး';
+    return [...allOrders];
+  }
+  if (badge) badge.innerText = `${fromVal || 'စ'} → ${toVal || 'ဆုံး'}`;
+
+  return allOrders.filter(o => {
+    const iso = parseOrderDateISO(o);
+    if (!iso) return false;
+    if (fromVal && iso < fromVal) return false;
+    if (toVal && iso > toVal) return false;
+    return true;
+  });
+}
+
+window.resetDashboardDateFilter = () => {
+  const f = document.getElementById('dashDateFrom');
+  const t = document.getElementById('dashDateTo');
+  if (f) f.value = '';
+  if (t) t.value = '';
+  window.updateDashboard();
+};
+
 // ============ DASHBOARD & ANALYTICS ============
-function updateDashboard() {
-  const approved = allOrders.filter(o => o.status === 'approved');
-  const pending = allOrders.filter(o => o.status === 'pending');
+window.updateDashboard = () => {
+  const scopedOrders = getDateFilteredOrders();
+  const approved = scopedOrders.filter(o => o.status === 'approved');
+  const pending = scopedOrders.filter(o => o.status === 'pending');
   const credits = allOrders.filter(o => o.payment === 'Credit' && o.creditStatus !== 'cleared' && o.status !== 'rejected');
   const lowStock = allProducts.filter(p => (p.stock ?? 0) <= 5);
 
   const totalRev = approved.reduce((s, o) => s + Number(o.total || 0), 0);
   const todayStr = new Date().toLocaleDateString('en-GB');
-  const todayRev = approved.filter(o => o.dateStr === todayStr).reduce((s, o) => s + Number(o.total || 0), 0);
+  const todayRev = allOrders.filter(o => o.status === 'approved' && o.dateStr === todayStr).reduce((s, o) => s + Number(o.total || 0), 0);
   const creditSum = credits.reduce((s, o) => s + Number(o.total || 0), 0);
 
   document.getElementById('kpiRevenue').innerText = totalRev.toLocaleString() + ' Ks';
   document.getElementById('kpiTodayRev').innerText = `ယနေ့ရောင်းရငွေ: ${todayRev.toLocaleString()} Ks`;
   document.getElementById('kpiPending').innerText = pending.length;
-  document.getElementById('kpiTotalOrders').innerText = `စုစုပေါင်း အော်ဒါ: ${allOrders.length}`;
+  document.getElementById('kpiTotalOrders').innerText = `စစ်ထုတ်ထားသော အော်ဒါ: ${scopedOrders.length} / ${allOrders.length}`;
   document.getElementById('kpiCredit').innerText = creditSum.toLocaleString() + ' Ks';
   document.getElementById('kpiCreditCount').innerText = `အကြွေးစာရင်း: ${credits.length} ခု`;
   document.getElementById('kpiLowStock').innerText = lowStock.length;
   document.getElementById('kpiTotalProducts').innerText = `စုစုပေါင်း ပစ္စည်း: ${allProducts.length}`;
 
+  const allPendingCount = allOrders.filter(o => o.status === 'pending').length;
   const bPend = document.getElementById('badgePending');
-  bPend.style.display = pending.length > 0 ? 'inline-block' : 'none';
-  bPend.innerText = pending.length;
+  bPend.style.display = allPendingCount > 0 ? 'inline-block' : 'none';
+  bPend.innerText = allPendingCount;
 
   const bCred = document.getElementById('badgeCredits');
   bCred.style.display = credits.length > 0 ? 'inline-block' : 'none';
   bCred.innerText = credits.length;
 
   const feed = document.getElementById('recentOrdersFeed');
-  feed.innerHTML = allOrders.slice(0, 5).map(o => `
+  feed.innerHTML = scopedOrders.slice(0, 5).map(o => `
     <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
       <div>
         <strong>${o.customer?.name || 'Customer'}</strong>
@@ -1296,10 +1564,10 @@ function updateDashboard() {
         <span class="badge ${o.status==='approved'?'b-approved':o.status==='rejected'?'b-rejected':'b-pending'}">${o.status}</span>
       </div>
     </div>
-  `).join('') || '<p style="color:var(--text-light); font-size:13px;">အော်ဒါ မရှိသေးပါ</p>';
+  `).join('') || '<p style="color:var(--text-light); font-size:13px;">ရွေးချယ်ထားသော ရက်စွဲအတွင်း အော်ဒါ မရှိပါ</p>';
 
   renderChart(approved);
-}
+};
 
 function renderChart(approvedOrders) {
   const ctx = document.getElementById('salesChart');
@@ -1340,6 +1608,130 @@ function renderChart(approvedOrders) {
   });
 }
 
+// ============ DELIVERY MEN (RIDERS) ============
+window.addRider = async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('riderNameInput').value.trim();
+  const phone = document.getElementById('riderPhoneInput').value.trim();
+  const vehicle = document.getElementById('riderVehicleInput').value.trim();
+  if (!name || !phone) return;
+  try {
+    await addDoc(collection(db, "riders"), {
+      name,
+      phone,
+      vehicle: vehicle || 'Delivery',
+      createdAt: new Date().toISOString()
+    });
+    document.getElementById('riderNameInput').value = '';
+    document.getElementById('riderPhoneInput').value = '';
+    document.getElementById('riderVehicleInput').value = '';
+    window.toast('✅ Delivery သမား ထည့်သွင်းပြီးပါပြီ');
+  } catch (err) {
+    window.toast('❌ Error: ' + err.message);
+  }
+};
+
+window.deleteRider = async (id) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် ဖျက်ခွင့်မရှိပါ');
+  if (!confirm('ဒီ Rider စာရင်းကို ဖျက်မှာ သေချာပါသလား?')) return;
+  await deleteDoc(doc(db, "riders", id));
+  window.toast('🗑️ Rider ဖျက်ပြီးပါပြီ');
+};
+
+window.renderRiders = () => {
+  const box = document.getElementById('ridersListContainer');
+  if (!box) return;
+  if (allRiders.length === 0) {
+    box.innerHTML = '<p style="color:var(--text-light); font-size:13px;">Delivery သမား စာရင်း မရှိသေးပါ</p>';
+    return;
+  }
+  box.innerHTML = allRiders.map(r => {
+    const activeDeliveries = allOrders.filter(o => o.riderId === r.id && o.deliveryStatus === 'shipping').length;
+    return `
+      <div class="order-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="font-size:15px;"><i class="fas fa-motorcycle" style="color:var(--primary);"></i> ${r.name}</strong>
+          <span style="color:var(--secondary); font-weight:bold; margin-left:8px;"><i class="fas fa-phone"></i> ${r.phone}</span>
+          <div style="font-size:12px; color:var(--text-light); margin-top:4px;">ယာဉ်/မှတ်ချက်: ${r.vehicle || '-'} • လက်ရှိပို့နေဆဲ: <strong>${activeDeliveries}</strong> Order</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="window.deleteRider('${r.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    `;
+  }).join('');
+};
+
+window.assignRiderToOrder = async (orderId, riderId) => {
+  const rider = allRiders.find(r => r.id === riderId);
+  try {
+    await updateDoc(doc(db, "orders", orderId), {
+      riderId: rider ? rider.id : '',
+      riderName: rider ? rider.name : '',
+      riderPhone: rider ? rider.phone : ''
+    });
+    window.toast(rider ? `🏍️ Rider "${rider.name}" ခန့်အပ်ပြီးပါပြီ` : 'Rider ဖြုတ်လိုက်ပါပြီ');
+  } catch (e) {
+    window.toast('❌ Error: ' + e.message);
+  }
+};
+
+// ============ CUSTOMER CRM ============
+window.renderCustomersCRM = () => {
+  const kw = (document.getElementById('crmSearch')?.value || '').toLowerCase().trim();
+  const map = {};
+
+  allOrders.forEach(o => {
+    const phone = (o.customer?.phone || 'Unknown').trim();
+    const name = o.customer?.name || 'Customer';
+    const addr = o.customer?.address || '-';
+    if (!map[phone]) {
+      map[phone] = {
+        name,
+        phone,
+        address: addr,
+        orderCount: 0,
+        totalSpent: 0,
+        creditDue: 0,
+        lastDate: o.dateStr || ''
+      };
+    }
+    map[phone].orderCount += 1;
+    if (o.status !== 'rejected') {
+      map[phone].totalSpent += Number(o.total || 0);
+    }
+    if (o.payment === 'Credit' && o.creditStatus !== 'cleared' && o.status !== 'rejected') {
+      map[phone].creditDue += Number(o.total || 0);
+    }
+    if (o.customer?.address) map[phone].address = o.customer.address;
+  });
+
+  let rows = Object.values(map).sort((a, b) => b.totalSpent - a.totalSpent);
+  if (kw) {
+    rows = rows.filter(c => c.name.toLowerCase().includes(kw) || c.phone.toLowerCase().includes(kw) || c.address.toLowerCase().includes(kw));
+  }
+
+  const countEl = document.getElementById('crmCountLabel');
+  if (countEl) countEl.innerText = rows.length;
+
+  const tbody = document.getElementById('crmTableBody');
+  if (!tbody) return;
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-light); padding:24px;">Customer စာရင်း မရှိသေးပါ</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td><a href="tel:${c.phone}" style="color:var(--secondary); text-decoration:none; font-weight:bold;">${c.phone}</a></td>
+      <td style="max-width:220px; font-size:12px; color:var(--text-light);">${c.address}</td>
+      <td><span class="badge" style="background:var(--glass);">${c.orderCount} ကြိမ်</span></td>
+      <td><strong style="color:var(--primary);">${c.totalSpent.toLocaleString()} Ks</strong></td>
+      <td>${c.creditDue > 0 ? `<span class="badge b-credit">${c.creditDue.toLocaleString()} Ks</span>` : '<span style="color:var(--secondary);">0 Ks</span>'}</td>
+      <td style="font-size:12px; color:var(--text-light);">${c.lastDate || '-'}</td>
+    </tr>
+  `).join('');
+};
+
 // ============ ORDERS MANAGEMENT ============
 window.setOrderFilter = (f, btn) => {
   currentOrderFilter = f;
@@ -1372,6 +1764,10 @@ window.renderOrders = () => {
     return;
   }
 
+  const riderOptionsHtml = (selectedId) =>
+    `<option value="">-- Rider ရွေးချယ်ပါ --</option>` +
+    allRiders.map(r => `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>🏍️ ${r.name} (${r.phone})</option>`).join('');
+
   box.innerHTML = list.map(o => {
     const sBadge = o.status === 'approved' ? 'b-approved' : (o.status === 'rejected' ? 'b-rejected' : 'b-pending');
     const isCredit = o.payment === 'Credit';
@@ -1388,6 +1784,7 @@ window.renderOrders = () => {
                 ? `<span class="badge b-credit"><i class="fas fa-hand-holding-usd"></i> Credit (${o.creditStatus === 'cleared' ? 'ရှင်းပြီး' : 'အကြွေးကျန်'})</span>`
                 : `<span class="badge" style="background:var(--glass);">${o.payment}</span>`}
               <span class="badge" style="background:rgba(14,165,233,0.15); color:var(--primary);"><i class="fas fa-truck"></i> ${o.deliveryStatus || 'preparing'}</span>
+              ${o.riderName ? `<span class="badge" style="background:rgba(16,185,129,0.18); color:#34d399;"><i class="fas fa-motorcycle"></i> ${o.riderName}</span>` : ''}
             </div>
             <div style="margin-top:6px; font-size:14px;">
               <strong><i class="fas fa-user"></i> ${o.customer?.name || '-'}</strong> |
@@ -1419,9 +1816,13 @@ window.renderOrders = () => {
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--border); padding-top:12px;">
           ${o.status === 'pending' ? `
-            <button class="btn btn-success btn-sm" onclick="window.approveOrder('${o.id}')"><i class="fas fa-check"></i> အတည်ပြုမည် (Approve + Stock နှုတ်)</button>
+            <button class="btn btn-success btn-sm" onclick="window.approveOrder('${o.id}')"><i class="fas fa-check"></i> အတည်ပြုမည် (Approve + Notify)</button>
             <button class="btn btn-danger btn-sm" onclick="window.updateOrderStatus('${o.id}', 'rejected')"><i class="fas fa-times"></i> ပယ်ဖျက်</button>
           ` : ''}
+
+          <select id="riderSel_${o.id}" class="input" style="width:auto; padding:6px 10px; font-size:12px;" onchange="window.assignRiderToOrder('${o.id}', this.value)">
+            ${riderOptionsHtml(o.riderId || '')}
+          </select>
 
           <select class="input" style="width:auto; padding:6px 10px; font-size:12px;" onchange="window.updateDelivery('${o.id}', this.value)">
             <option value="preparing" ${(o.deliveryStatus||'preparing')==='preparing'?'selected':''}>📦 ပြင်ဆင်နေသည် (Preparing)</option>
@@ -1436,9 +1837,31 @@ window.renderOrders = () => {
   }).join('');
 };
 
+async function queueCustomerPushNotification(order, title, body, eventType = 'approved') {
+  const phone = order.customer?.phone || '';
+  const fcmToken = order.customer?.fcmToken || order.fcmToken || '';
+  if (!phone && !fcmToken) return;
+  try {
+    await addDoc(collection(db, "customer_notifications"), {
+      orderId: order.id,
+      customerPhone: phone,
+      customerName: order.customer?.name || 'Customer',
+      fcmToken,
+      title,
+      body,
+      eventType,
+      status: 'queued',
+      createdAt: new Date().toISOString()
+    });
+  } catch (e) {}
+}
+
 window.approveOrder = async (orderId) => {
   const order = allOrders.find(o => o.id === orderId);
   if (!order) return;
+  const selectedRiderId = document.getElementById(`riderSel_${orderId}`)?.value || order.riderId || '';
+  const rider = allRiders.find(r => r.id === selectedRiderId);
+
   try {
     for (const item of (order.items || [])) {
       const prod = allProducts.find(p => p.id === item.id);
@@ -1447,17 +1870,36 @@ window.approveOrder = async (orderId) => {
         await updateDoc(doc(db, "products", prod.id), { stock: newStock });
       }
     }
-    await updateDoc(doc(db, "orders", orderId), {
+
+    const updatePayload = {
       status: 'approved',
-      approvedAt: new Date().toISOString()
-    });
-    window.toast('✅ အော်ဒါ အတည်ပြုပြီး Stock နှုတ်ပြီးပါပြီ');
+      approvedAt: new Date().toISOString(),
+      approvedBy: activeSessionUser
+    };
+    if (rider) {
+      updatePayload.riderId = rider.id;
+      updatePayload.riderName = rider.name;
+      updatePayload.riderPhone = rider.phone;
+    }
+
+    await updateDoc(doc(db, "orders", orderId), updatePayload);
+    await queueCustomerPushNotification(
+      order,
+      shopConfig.shopName || 'My Order',
+      'သင့်အော်ဒါကို အတည်ပြုပြီးပါပြီ',
+      'approved'
+    );
+
+    window.toast('✅ အော်ဒါ အတည်ပြုပြီး Customer Notification ပို့ရန် မှတ်တမ်းတင်ပြီးပါပြီ');
   } catch (e) {
     window.toast('❌ Error: ' + e.message);
   }
 };
 
 window.updateOrderStatus = async (orderId, status) => {
+  if (status === 'rejected' && !canManageSettingsOrDelete()) {
+    return window.toast('⚠️ Staff အကောင့်ဖြင့် Order ပယ်ဖျက်ခွင့်မရှိပါ');
+  }
   try {
     await updateDoc(doc(db, "orders", orderId), { status });
     window.toast('✅ Status ပြောင်းလဲပြီးပါပြီ');
@@ -1465,16 +1907,35 @@ window.updateOrderStatus = async (orderId, status) => {
 };
 
 window.updateDelivery = async (orderId, deliveryStatus) => {
+  const order = allOrders.find(o => o.id === orderId);
+  const selectedRiderId = document.getElementById(`riderSel_${orderId}`)?.value || order?.riderId || '';
+  const rider = allRiders.find(r => r.id === selectedRiderId);
+
   const payload = { deliveryStatus };
+  if (rider) {
+    payload.riderId = rider.id;
+    payload.riderName = rider.name;
+    payload.riderPhone = rider.phone;
+  }
   if (deliveryStatus === 'shipping') payload.shippedAt = new Date().toISOString();
   if (deliveryStatus === 'delivered') payload.deliveredAt = new Date().toISOString();
+
   try {
     await updateDoc(doc(db, "orders", orderId), payload);
+    if (order && deliveryStatus === 'shipping') {
+      await queueCustomerPushNotification(
+        order,
+        shopConfig.shopName || 'My Order',
+        `သင့်အော်ဒါကို ပို့ဆောင်နေပါပြီ${rider ? ` (Rider: ${rider.name} - ${rider.phone})` : ''}`,
+        'shipping'
+      );
+    }
     window.toast('🚚 Delivery Status အပ်ဒိတ်လုပ်ပြီး');
   } catch (e) { window.toast('❌ Error: ' + e.message); }
 };
 
 window.deleteOrder = async (orderId) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် Order ဖျက်ခွင့်မရှိပါ');
   if (!confirm('ဒီအော်ဒါကို အပြီးတိုင် ဖျက်မှာ သေချာပါသလား?')) return;
   try {
     await deleteDoc(doc(db, "orders", orderId));
@@ -1536,6 +1997,7 @@ function renderCredits() {
 }
 
 window.clearCredit = async (orderId) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် အကြွေးရှင်းခွင့်မရှိပါ');
   if (!confirm('ဒီ Customer ရဲ့ အကြွေးစာရင်းကို ရှင်းလင်းပြီးအဖြစ် မှတ်သားမလား?')) return;
   try {
     await updateDoc(doc(db, "orders", orderId), {
@@ -1547,7 +2009,35 @@ window.clearCredit = async (orderId) => {
   } catch (e) { window.toast('❌ Error'); }
 };
 
-// ============ PRODUCTS MANAGEMENT ============
+// ============ PRODUCTS MANAGEMENT & CANVAS IMAGE COMPRESSION ============
+function compressImageFileToBase64(file, maxWidth = 1024, maxHeight = 1024, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedDataUrl.split(',')[1]);
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 window.renderAdminProducts = () => {
   const kw = (document.getElementById('prodSearch')?.value || '').toLowerCase().trim();
   const list = kw ? allProducts.filter(p => p.name.toLowerCase().includes(kw) || (p.cat||'').toLowerCase().includes(kw)) : allProducts;
@@ -1596,6 +2086,9 @@ window.quickStock = async (id, delta) => {
 };
 
 window.openProductModal = (id = '') => {
+  if (id && !canManageSettingsOrDelete()) {
+    return window.toast('⚠️ Staff အကောင့်ဖြင့် ပစ္စည်းစျေးနှုန်း/အချက်အလက် ပြင်ခွင့်မရှိပါ');
+  }
   document.getElementById('editProdId').value = id;
   document.getElementById('pImgPreview').innerHTML = '';
   if (id) {
@@ -1630,27 +2123,25 @@ window.uploadProductImg = async (e) => {
   if (!file) return;
   const btn = document.getElementById('saveProdBtn');
   btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ပုံတင်နေသည်...';
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ပုံချုံ့ပြီး တင်နေသည်...';
   try {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = async () => {
-      const fd = new FormData();
-      fd.append('image', reader.result.split(',')[1]);
-      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
-      const data = await res.json();
-      if (data.success) {
-        document.getElementById('pImg').value = data.data.url;
-        document.getElementById('pImgPreview').innerHTML = `<img src="${data.data.url}" style="width:70px;height:70px;border-radius:10px;object-fit:cover;">`;
-        window.toast('✅ ပုံတင်ပြီးပါပြီ');
-      }
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-check"></i> သိမ်းဆည်းမည်';
-    };
+    const compressedBase64 = await compressImageFileToBase64(file, 1024, 1024, 0.78);
+    const fd = new FormData();
+    fd.append('image', compressedBase64);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('pImg').value = data.data.url;
+      document.getElementById('pImgPreview').innerHTML = `<img src="${data.data.url}" style="width:70px;height:70px;border-radius:10px;object-fit:cover;">`;
+      window.toast('✅ ပုံချုံ့ပြီး အောင်မြင်စွာ တင်ပြီးပါပြီ');
+    } else {
+      window.toast('❌ ပုံတင်မရပါ');
+    }
   } catch (err) {
+    window.toast('❌ ပုံချုံ့ခြင်း/တင်ခြင်း မအောင်မြင်ပါ');
+  } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-check"></i> သိမ်းဆည်းမည်';
-    window.toast('❌ ပုံတင်မရပါ');
   }
 };
 
@@ -1669,6 +2160,9 @@ function parseVariants(str) {
 window.saveProduct = async (e) => {
   e.preventDefault();
   const id = document.getElementById('editProdId').value;
+  if (id && !canManageSettingsOrDelete()) {
+    return window.toast('⚠️ Staff အကောင့်ဖြင့် ပစ္စည်းပြင်ခွင့်မရှိပါ');
+  }
   const oldPrice = Number(document.getElementById('editOldPrice').value || 0);
   const newPrice = Number(document.getElementById('pPrice').value);
 
@@ -1702,6 +2196,7 @@ window.saveProduct = async (e) => {
 };
 
 window.deleteProduct = async (id) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် ပစ္စည်းဖျက်ခွင့်မရှိပါ');
   if (!confirm('ဒီပစ္စည်းကို ဖျက်မှာ သေချာပါသလား?')) return;
   try {
     await deleteDoc(doc(db, "products", id));
@@ -1841,6 +2336,7 @@ function renderReviews() {
 }
 
 window.deleteReview = async (id) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် ဖျက်ခွင့်မရှိပါ');
   if (!confirm('Review ကို ဖျက်မှာ သေချာပါသလား?')) return;
   await deleteDoc(doc(db, "reviews", id));
   window.toast('🗑️ Review ဖျက်ပြီး');
@@ -1865,6 +2361,7 @@ function renderContacts() {
   `).join('');
 }
 window.deleteContact = async (id) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် ဖျက်ခွင့်မရှိပါ');
   await deleteDoc(doc(db, "contacts", id));
   window.toast('🗑️ ဖျက်ပြီးပါပြီ');
 };
@@ -1882,6 +2379,7 @@ function populateSettingsForm(s) {
   document.getElementById('setCloseHour').value = s.closeHour ?? 21;
   document.getElementById('setAddress').value = s.shopAddress || '';
   document.getElementById('setReturn').value = s.returnPolicy || '';
+  document.getElementById('setAlarmSoundUrl').value = s.alarmSoundUrl || '';
 
   document.getElementById('setCOD').checked = s.enableCOD !== false;
   document.getElementById('setWave').checked = s.enableWavePay !== false;
@@ -1906,6 +2404,7 @@ function populateSettingsForm(s) {
 }
 
 window.saveSettings = async () => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် Settings ပြင်ခွင့်မရှိပါ');
   const newPin = document.getElementById('setAdminPin').value.trim();
   if (newPin) localStorage.setItem('myorder_admin_pin', newPin);
 
@@ -1921,6 +2420,7 @@ window.saveSettings = async () => {
     closeHour: Number(document.getElementById('setCloseHour').value),
     shopAddress: document.getElementById('setAddress').value.trim(),
     returnPolicy: document.getElementById('setReturn').value.trim(),
+    alarmSoundUrl: document.getElementById('setAlarmSoundUrl').value.trim(),
     enableCOD: document.getElementById('setCOD').checked,
     enableWavePay: document.getElementById('setWave').checked,
     enableKPay: document.getElementById('setKPay').checked,
@@ -1942,6 +2442,7 @@ window.saveSettings = async () => {
 
   try {
     await setDoc(doc(db, "settings", "config"), payload, { merge: true });
+    shopConfig = { ...shopConfig, ...payload };
     window.toast('✅ ဆိုင် Settings များ သိမ်းဆည်းပြီးပါပြီ');
   } catch (e) { window.toast('❌ Error: ' + e.message); }
 };
@@ -1955,15 +2456,16 @@ window.sendBroadcast = async () => {
       broadcastAt: new Date().toISOString()
     }, { merge: true });
     document.getElementById('broadcastInput').value = '';
-    window.toast('📢 Customer အားလုံးဆီ Broadcast ပို့ပြီးပါပြီ');
+    window.toast('📢 Broadcast အောင်မြင်စွာ ပို့ပြီးပါပြီ');
   } catch (e) { window.toast('❌ Error: ' + e.message); }
 };
 
-// ============ CSV EXPORT ============
+// ============ CSV EXPORT (WITH DATE RANGE FILTER) ============
 window.exportOrdersCSV = () => {
-  if (allOrders.length === 0) return window.toast('Export လုပ်ရန် အော်ဒါ မရှိပါ');
-  const rows = [['OrderID', 'Date', 'Customer', 'Phone', 'Payment', 'Status', 'Delivery', 'Total']];
-  allOrders.forEach(o => {
+  const list = getDateFilteredOrders();
+  if (list.length === 0) return window.toast('Export လုပ်ရန် ရွေးချယ်ထားသော ရက်စွဲအတွင်း အော်ဒါ မရှိပါ');
+  const rows = [['OrderID', 'Date', 'Customer', 'Phone', 'Payment', 'Status', 'Delivery', 'Rider', 'Total']];
+  list.forEach(o => {
     rows.push([
       o.id,
       `"${o.dateStr || ''}"`,
@@ -1972,14 +2474,17 @@ window.exportOrdersCSV = () => {
       o.payment || '',
       o.status || '',
       o.deliveryStatus || '',
+      `"${(o.riderName || '').replace(/"/g, '""')}"`,
       o.total || 0
     ]);
   });
+  const fromVal = document.getElementById('dashDateFrom')?.value || 'ALL';
+  const toVal = document.getElementById('dashDateTo')?.value || 'ALL';
   const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `MyOrder_Report_${new Date().toISOString().slice(0,10)}.csv`;
+  link.download = `MyOrder_Report_${fromVal}_to_${toVal}.csv`;
   link.click();
   window.toast('📥 CSV File ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ');
 };
@@ -2581,6 +3086,7 @@ function renderLoanMonthlyPayHistory(loan) {
 }
 
 window.confirmLoanDelete = (type, id, name) => {
+  if (!canManageSettingsOrDelete()) return window.toast('⚠️ Staff အကောင့်ဖြင့် စာရင်းဖျက်ခွင့်မရှိပါ');
   document.getElementById('lconfirm-text').textContent = `"${name}" စာရင်းကို ဖျက်မည်လား?`;
   document.getElementById('lconfirm-ok').onclick = () => {
     if (type === 'daily') {
